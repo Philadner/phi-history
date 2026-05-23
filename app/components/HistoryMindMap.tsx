@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type Dispatch,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   historyNodes,
+  formatHistoricalDate,
   type LinkMode,
   type TopicId,
   topics,
@@ -44,12 +53,6 @@ const modeLabels: Record<LinkMode, string> = {
   chronological: "Chronology",
   teaching: "Teaching",
   topic: "Topic web",
-};
-
-const modeDescriptions: Record<LinkMode, string> = {
-  chronological: "Time order springs are strongest. Good for cause and consequence.",
-  teaching: "Lesson-path springs are strongest. Good for what to revise next.",
-  topic: "Concept links are strongest. Good for the big Obsidian-style web.",
 };
 
 const topicCenters: Record<TopicId, { x: number; y: number }> = {
@@ -210,6 +213,10 @@ const MAX_ZOOM = 1.8;
 const EXPAND_ALL_ZOOM = 1;
 const GRID_BASE = 42;
 const WIPE_DURATION_MS = 560;
+const FOCUS_PAN_X = 0.38;
+const FOCUS_PAN_Y = 0.42;
+const FOCUS_ZOOM = 0.92;
+const REFRAME_DURATION_MS = 520;
 
 function clampZoom(value: number) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
@@ -221,14 +228,31 @@ type ColorWipeState = {
   color: string;
 };
 
-export function HistoryMindMap() {
+type HistoryMindMapProps = {
+  mode: LinkMode;
+  onNodeSelect?: (nodeId: string) => void;
+  selectedNodeId?: string | null;
+  setZoom: Dispatch<SetStateAction<number>>;
+  zoom: number;
+};
+
+export function HistoryMindMap({
+  mode,
+  onNodeSelect,
+  selectedNodeId,
+  setZoom,
+  zoom,
+}: HistoryMindMapProps) {
   const router = useRouter();
-  const [mode, setMode] = useState<LinkMode>("topic");
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [mouse, setMouse] = useState<{ x: number; y: number } | null>(null);
   const [nodes, setNodes] = useState(makeInitialNodes);
-  const [zoom, setZoom] = useState(0.82);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [isReframing, setIsReframing] = useState(false);
+  const [stageSize, setStageSize] = useState({
+    width: canvas.width,
+    height: canvas.height,
+  });
   const [colorWipe, setColorWipe] = useState<ColorWipeState | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const nodeRef = useRef(nodes);
@@ -236,11 +260,22 @@ export function HistoryMindMap() {
   const panRef = useRef(pan);
   const zoomRef = useRef(zoom);
   const wipeActiveRef = useRef(false);
+  const viewportAnimationRef = useRef<number | null>(null);
   const dragRef = useRef<{
     lastX: number;
     lastY: number;
   } | null>(null);
   const allLinks = useMemo(() => makeLinks(), []);
+  const viewportMetrics = useMemo(() => {
+    const baseScale = stageSize.height / canvas.height;
+
+    return {
+      baseScale,
+      originX: (stageSize.width - canvas.width * baseScale) / 2,
+      originY: (stageSize.height - canvas.height * baseScale) / 2,
+      scale: baseScale * zoom,
+    };
+  }, [stageSize, zoom]);
   const commitTargets = useMemo(
     () => ({
       chronological: makeCommitTargets("chronological"),
@@ -249,13 +284,58 @@ export function HistoryMindMap() {
     [],
   );
 
-  const updatePan = (getNextPan: (currentPan: typeof pan) => typeof pan) => {
-    setPan((currentPan) => {
-      const nextPan = getNextPan(currentPan);
-      panRef.current = nextPan;
-      return nextPan;
-    });
-  };
+  const stopViewportAnimation = useCallback(() => {
+    if (viewportAnimationRef.current) {
+      window.cancelAnimationFrame(viewportAnimationRef.current);
+      viewportAnimationRef.current = null;
+    }
+    setIsReframing(false);
+  }, []);
+
+  const setViewport = useCallback((nextPan: typeof pan, nextZoom: number) => {
+    panRef.current = nextPan;
+    zoomRef.current = nextZoom;
+    setPan(nextPan);
+    setZoom(nextZoom);
+  }, [setZoom]);
+
+  const animateViewport = useCallback(
+    (targetPan: typeof pan, targetZoom: number, duration = REFRAME_DURATION_MS) => {
+      if (viewportAnimationRef.current) {
+        window.cancelAnimationFrame(viewportAnimationRef.current);
+      }
+
+      const startPan = panRef.current;
+      const startZoom = zoomRef.current;
+      const startTime = performance.now();
+
+      setIsReframing(true);
+
+      const easeOutCubic = (value: number) => 1 - Math.pow(1 - value, 3);
+
+      const step = (timestamp: number) => {
+        const progress = Math.min(1, (timestamp - startTime) / duration);
+        const eased = easeOutCubic(progress);
+        const nextPan = {
+          x: startPan.x + (targetPan.x - startPan.x) * eased,
+          y: startPan.y + (targetPan.y - startPan.y) * eased,
+        };
+        const nextZoom = startZoom + (targetZoom - startZoom) * eased;
+
+        setViewport(nextPan, nextZoom);
+
+        if (progress < 1) {
+          viewportAnimationRef.current = window.requestAnimationFrame(step);
+        } else {
+          viewportAnimationRef.current = null;
+          setIsReframing(false);
+        }
+      };
+
+      viewportAnimationRef.current = window.requestAnimationFrame(step);
+    },
+    [setViewport],
+  );
 
   const updateMousePosition = (clientX: number, clientY: number) => {
     const rect = stageRef.current?.getBoundingClientRect();
@@ -264,10 +344,12 @@ export function HistoryMindMap() {
     }
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
-    const graphX = (localX - panRef.current.x) / zoomRef.current;
-    const graphY = (localY - panRef.current.y) / zoomRef.current;
-    const mx = (graphX / rect.width) * canvas.width;
-    const my = (graphY / rect.height) * canvas.height;
+    const baseScale = rect.height / canvas.height;
+    const originX = (rect.width - canvas.width * baseScale) / 2;
+    const originY = (rect.height - canvas.height * baseScale) / 2;
+    const graphScale = baseScale * zoomRef.current;
+    const mx = (localX - originX - panRef.current.x) / graphScale;
+    const my = (localY - originY - panRef.current.y) / graphScale;
 
     setMouse({ x: mx, y: my });
   };
@@ -280,6 +362,7 @@ export function HistoryMindMap() {
     if (wipeActiveRef.current) {
       return;
     }
+    stopViewportAnimation();
     event.preventDefault();
     const rect = stageRef.current?.getBoundingClientRect();
     if (!rect) {
@@ -289,17 +372,23 @@ export function HistoryMindMap() {
     const localX = event.clientX - rect.left;
     const localY = event.clientY - rect.top;
     const currentZoom = zoomRef.current;
+    const baseScale = rect.height / canvas.height;
+    const originX = (rect.width - canvas.width * baseScale) / 2;
+    const originY = (rect.height - canvas.height * baseScale) / 2;
+    const currentScale = baseScale * currentZoom;
     const factor = event.deltaY > 0 ? 0.92 : 1.08;
     const nextZoom = clampZoom(currentZoom * factor);
-    const graphX = (localX - panRef.current.x) / currentZoom;
-    const graphY = (localY - panRef.current.y) / currentZoom;
+    const nextScale = baseScale * nextZoom;
+    const graphX = (localX - originX - panRef.current.x) / currentScale;
+    const graphY = (localY - originY - panRef.current.y) / currentScale;
 
-    zoomRef.current = nextZoom;
-    setZoom(nextZoom);
-    updatePan(() => ({
-      x: localX - graphX * nextZoom,
-      y: localY - graphY * nextZoom,
-    }));
+    setViewport(
+      {
+        x: localX - originX - graphX * nextScale,
+        y: localY - originY - graphY * nextScale,
+      },
+      nextZoom,
+    );
   };
 
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -319,6 +408,7 @@ export function HistoryMindMap() {
       lastX: event.clientX,
       lastY: event.clientY,
     };
+    stopViewportAnimation();
     event.preventDefault();
   };
 
@@ -340,6 +430,11 @@ export function HistoryMindMap() {
       return;
     }
     event.preventDefault();
+
+    if (onNodeSelect) {
+      onNodeSelect(nodeId);
+      return;
+    }
 
     const manifest = historyNodes.find((node) => node.id === nodeId);
     const topic = manifest ? topicById.get(manifest.theme) : undefined;
@@ -390,6 +485,28 @@ export function HistoryMindMap() {
   useEffect(() => {
     panRef.current = pan;
   }, [pan]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) {
+      return;
+    }
+
+    const updateStageSize = () => {
+      const rect = stage.getBoundingClientRect();
+      setStageSize({
+        width: Math.max(1, rect.width),
+        height: Math.max(1, rect.height),
+      });
+    };
+
+    updateStageSize();
+
+    const observer = new ResizeObserver(updateStageSize);
+    observer.observe(stage);
+
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleWindowMouseMove = (event: MouseEvent) => {
@@ -534,6 +651,44 @@ export function HistoryMindMap() {
     [nodes],
   );
 
+  useEffect(() => {
+    if (!selectedNodeId) {
+      return;
+    }
+
+    const selectedPosition = nodeRef.current.find((node) => node.id === selectedNodeId);
+    if (!selectedPosition) {
+      return;
+    }
+
+    const nextZoom = Math.max(zoomRef.current, FOCUS_ZOOM);
+    const nextScale = viewportMetrics.baseScale * nextZoom;
+    const nextPan = {
+      x:
+        stageSize.width * FOCUS_PAN_X -
+        viewportMetrics.originX -
+        selectedPosition.x * nextScale,
+      y:
+        stageSize.height * FOCUS_PAN_Y -
+        viewportMetrics.originY -
+        selectedPosition.y * nextScale,
+    };
+
+    animateViewport(nextPan, nextZoom);
+  }, [
+    animateViewport,
+    selectedNodeId,
+    stageSize.height,
+    stageSize.width,
+    viewportMetrics.originX,
+    viewportMetrics.originY,
+    viewportMetrics.baseScale,
+  ]);
+
+  useEffect(() => {
+    return stopViewportAnimation;
+  }, [stopViewportAnimation]);
+
   const visibleLinks = useMemo(() => {
     return allLinks
       .filter((link) => link.modes.includes(mode))
@@ -546,66 +701,32 @@ export function HistoryMindMap() {
       }));
   }, [allLinks, mode, nodePositions]);
 
-  const activeNode = hoveredNode
-    ? historyNodes.find((node) => node.id === hoveredNode)
-    : null;
+  const focusedNodeId = hoveredNode ?? selectedNodeId ?? null;
   const shouldExpandAll = zoom >= EXPAND_ALL_ZOOM;
 
-  const gridLevelExact = -Math.log2(zoom);
+  const gridLevelExact = -Math.log2(viewportMetrics.scale);
   const gridLevelLow = Math.floor(gridLevelExact);
   const gridLevelHigh = Math.ceil(gridLevelExact);
   const gridFraction = gridLevelExact - gridLevelLow;
-  const gridStepLow = GRID_BASE * Math.pow(2, gridLevelLow) * zoom;
-  const gridStepHigh = GRID_BASE * Math.pow(2, gridLevelHigh) * zoom;
+  const gridStepLow = GRID_BASE * Math.pow(2, gridLevelLow) * viewportMetrics.scale;
+  const gridStepHigh = GRID_BASE * Math.pow(2, gridLevelHigh) * viewportMetrics.scale;
   const wrapOffset = (value: number, step: number) =>
     step > 0 ? ((value % step) + step) % step : 0;
-  const gridOffsetLowX = wrapOffset(pan.x, gridStepLow);
-  const gridOffsetLowY = wrapOffset(pan.y, gridStepLow);
-  const gridOffsetHighX = wrapOffset(pan.x, gridStepHigh);
-  const gridOffsetHighY = wrapOffset(pan.y, gridStepHigh);
+  const gridOffsetLowX = wrapOffset(viewportMetrics.originX + pan.x, gridStepLow);
+  const gridOffsetLowY = wrapOffset(viewportMetrics.originY + pan.y, gridStepLow);
+  const gridOffsetHighX = wrapOffset(viewportMetrics.originX + pan.x, gridStepHigh);
+  const gridOffsetHighY = wrapOffset(viewportMetrics.originY + pan.y, gridStepHigh);
 
   return (
     <main className="mindmap-shell" aria-label="History revision mind map">
-      <header className="map-hud">
-        <div>
-          <p className="eyebrow">Phi History</p>
-          <h1>Revision Graph</h1>
-        </div>
-
-        <div className="mode-switch" aria-label="Choose link mode">
-          {(Object.keys(modeLabels) as LinkMode[]).map((linkMode) => (
-            <button
-              key={linkMode}
-              type="button"
-              className={mode === linkMode ? "is-active" : ""}
-              onClick={() => setMode(linkMode)}
-            >
-              {modeLabels[linkMode]}
-            </button>
-          ))}
-        </div>
-
-        <div className="zoom-controls" aria-label="Zoom controls">
-          <button
-            type="button"
-            onClick={() => setZoom((currentZoom) => clampZoom(currentZoom - 0.12))}
-            aria-label="Zoom out"
-          >
-            -
-          </button>
-          <span>{Math.round(zoom * 100)}%</span>
-          <button
-            type="button"
-            onClick={() => setZoom((currentZoom) => clampZoom(currentZoom + 0.12))}
-            aria-label="Zoom in"
-          >
-            +
-          </button>
-        </div>
-      </header>
-
       <section
-        className={`map-stage ${colorWipe ? "is-wiping" : ""}`}
+        className={[
+          "map-stage",
+          colorWipe ? "is-wiping" : "",
+          isReframing ? "is-reframing" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         ref={stageRef}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
@@ -634,7 +755,11 @@ export function HistoryMindMap() {
           className="graph-viewport"
           style={
             {
-              transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+              width: `${canvas.width}px`,
+              height: `${canvas.height}px`,
+              transform: `translate3d(${viewportMetrics.originX + pan.x}px, ${
+                viewportMetrics.originY + pan.y
+              }px, 0) scale(${viewportMetrics.scale})`,
             } as React.CSSProperties
           }
         >
@@ -709,20 +834,21 @@ export function HistoryMindMap() {
               const topic = topicById.get(node.theme);
               const position = nodePositions.get(node.id);
               const isDimmed =
-                hoveredNode !== null &&
-                hoveredNode !== node.id &&
-                !isLinked(node.id, hoveredNode, mode);
+                focusedNodeId !== null &&
+                focusedNodeId !== node.id &&
+                !isLinked(node.id, focusedNodeId, mode);
   
               if (!position) {
                 return null;
               }
   
               const isHovered = hoveredNode === node.id;
+              const isSelected = selectedNodeId === node.id;
               const distance = mouse
                 ? Math.hypot(mouse.x - position.x, mouse.y - position.y)
                 : Infinity;
               const isExpanded =
-                shouldExpandAll || isHovered || distance < PROXIMITY_RADIUS;
+                shouldExpandAll || isHovered || isSelected || distance < PROXIMITY_RADIUS;
   
               return (
                 <Link
@@ -731,14 +857,15 @@ export function HistoryMindMap() {
                   className={[
                     "history-node",
                     isDimmed ? "is-dimmed" : "",
+                    isSelected ? "is-selected" : "",
                     isExpanded ? "is-expanded" : "",
                   ]
                     .filter(Boolean)
                     .join(" ")}
                   style={
                     {
-                      "--node-x": `${(position.x / canvas.width) * 100}%`,
-                      "--node-y": `${(position.y / canvas.height) * 100}%`,
+                      "--node-y": `${position.y}px`,
+                      "--node-x": `${position.x}px`,
                       "--node-color": topic?.color,
                     } as React.CSSProperties
                   }
@@ -750,7 +877,7 @@ export function HistoryMindMap() {
                 >
                   <span className="node-name">{node.name}</span>
                   <span className="node-popover" role="presentation">
-                    <strong>{node.date}</strong>
+                    <strong>{formatHistoricalDate(node.date)}</strong>
                     {node.summary}
                   </span>
                 </Link>
@@ -758,12 +885,6 @@ export function HistoryMindMap() {
             })}
           </div>
         </div>
-
-        <aside className={`graph-card ${activeNode ? "has-node" : ""}`} aria-live="polite">
-          <p className="eyebrow">{activeNode ? "Hover detail" : modeLabels[mode]}</p>
-          <h2>{activeNode?.name ?? "Live Force Map"}</h2>
-          <p>{activeNode?.summary ?? modeDescriptions[mode]}</p>
-        </aside>
 
         {colorWipe ? (
           <div

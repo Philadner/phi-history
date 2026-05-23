@@ -180,7 +180,8 @@ button {
 
 .graph-viewport {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -423,37 +424,185 @@ button {
   transform: translate(-50%, 0);
 }
 
-.graph-card {
+.history-workspace {
+  --detail-pane-width: clamp(400px, 42vw, 620px);
+  --workspace-nav-height: 42px;
+  --selected-node-color: gold;
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #08090c;
+}
+
+.workspace-nav {
   position: absolute;
-  right: 22px;
-  bottom: 20px;
-  z-index: 4;
-  width: min(360px, calc(100vw - 44px));
-  padding: 18px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: var(--panel);
-  box-shadow: 0 22px 80px rgba(0, 0, 0, 0.42);
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(54px, 1fr) auto minmax(120px, 1fr);
+  align-items: center;
+  gap: 14px;
+  height: var(--workspace-nav-height);
+  padding: 5px 20px;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.14);
+  background: rgba(8, 9, 12, 0.9);
+  box-shadow: 0 12px 42px rgba(0, 0, 0, 0.24);
   backdrop-filter: blur(16px);
-  pointer-events: none;
 }
 
-.graph-card h2 {
-  margin: 0 0 9px;
-  color: #fff8e8;
-  font-size: 1.22rem;
-  line-height: 1.1;
+.phi-mark {
+  display: flex;
+  align-items: center;
+  width: 28px;
+  height: 32px;
+  color: var(--gold);
 }
 
-.graph-card p:last-child {
-  margin: 0;
-  color: rgba(244, 239, 226, 0.72);
-  font-size: 0.9rem;
-  line-height: 1.48;
+.phi-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.28));
 }
 
-.graph-card.has-node {
-  border-color: rgba(255, 215, 0, 0.42);
+.workspace-nav .mode-switch {
+  justify-self: center;
+  width: min(390px, 44vw);
+  padding: 3px;
+}
+
+.workspace-nav .mode-switch button {
+  min-height: 28px;
+  font-size: 0.76rem;
+  padding: 0 12px;
+}
+
+.workspace-nav .zoom-controls {
+  justify-self: end;
+  grid-template-columns: 28px minmax(46px, auto) 28px;
+  padding: 3px;
+}
+
+.workspace-nav .zoom-controls button {
+  min-height: 26px;
+}
+
+.workspace-nav .zoom-controls span {
+  font-size: 0.72rem;
+}
+
+.workspace-map-pane,
+.workspace-detail-pane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-map-pane {
+  position: absolute;
+  inset: var(--workspace-nav-height) auto 0 0;
+  width: 100%;
+  overflow: hidden;
+  will-change: width;
+}
+
+.workspace-map-pane .mindmap-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.history-node.is-selected {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 2px rgba(255, 215, 0, 0.6),
+    0 18px 52px rgba(0, 0, 0, 0.46),
+    0 0 46px color-mix(in srgb, var(--node-color) 52%, transparent);
+}
+
+.workspace-detail-pane {
+  position: absolute;
+  top: var(--workspace-nav-height);
+  right: 0;
+  bottom: 0;
+  width: var(--detail-pane-width);
+  overflow: hidden auto;
+  border-left: 1px solid color-mix(in srgb, var(--selected-node-color) 34%, transparent);
+  background:
+    radial-gradient(
+      circle at 40% 0%,
+      color-mix(in srgb, var(--selected-node-color) 15%, transparent),
+      transparent 32%
+    ),
+    rgba(8, 9, 12, 0.98);
+  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.38);
+  transform: translateX(100%);
+  will-change: transform;
+}
+
+.pane-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.16);
+  background: rgba(8, 9, 12, 0.82);
+  backdrop-filter: blur(16px);
+}
+
+.pane-toolbar button,
+.pane-toolbar a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 239, 226, 0.78);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 850;
+  padding: 0 13px;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.pane-toolbar button:hover,
+.pane-toolbar button:focus-visible,
+.pane-toolbar a:hover,
+.pane-toolbar a:focus-visible {
+  background: var(--gold);
+  color: #08090c;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.workspace-detail-pane .node-article {
+  max-width: none;
+  padding: 16px;
+}
+
+.workspace-detail-pane .node-article h1 {
+  font-size: clamp(2rem, 4.8vw, 3.35rem);
+}
+
+.workspace-detail-pane .node-article header,
+.workspace-detail-pane .node-section,
+.workspace-detail-pane .link-panel {
+  padding: clamp(18px, 3vw, 28px);
+}
+
+.workspace-detail-pane .node-links-grid {
+  grid-template-columns: 1fr;
 }
 
 .node-page {
@@ -606,6 +755,55 @@ button {
     min-height: 100vh;
   }
 
+  .history-workspace {
+    --detail-pane-width: 100vw;
+    --workspace-nav-height: 42px;
+    min-height: 100vh;
+    height: 100vh;
+  }
+
+  .workspace-nav {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 5px 10px;
+  }
+
+  .workspace-nav .mode-switch {
+    width: 100%;
+  }
+
+  .workspace-nav .mode-switch button {
+    font-size: 0.68rem;
+    padding: 0 6px;
+  }
+
+  .workspace-nav .zoom-controls {
+    grid-template-columns: 26px minmax(40px, auto) 26px;
+  }
+
+  .workspace-map-pane {
+    inset: var(--workspace-nav-height) 0 auto;
+    width: 100%;
+    height: 100%;
+  }
+
+  .history-workspace.has-detail-pane .workspace-map-pane {
+    width: 100%;
+  }
+
+  .workspace-detail-pane {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 48vh;
+    border-top: 1px solid color-mix(in srgb, var(--selected-node-color) 34%, transparent);
+    border-left: 0;
+    box-shadow: 0 -18px 70px rgba(0, 0, 0, 0.42);
+    transform: translateY(100%);
+  }
+
   .map-hud {
     left: 14px;
     right: 14px;
@@ -614,13 +812,6 @@ button {
 
   .mode-switch {
     width: 100%;
-  }
-
-  .graph-card {
-    left: 14px;
-    right: 14px;
-    bottom: 14px;
-    width: auto;
   }
 
   .history-node {

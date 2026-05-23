@@ -9,23 +9,25 @@ export type TopicId =
 
 export type NodeLinks = Record<LinkMode, string[]>;
 
+export type HistoricalDatePart = {
+  year: number;
+  month?: number;
+  day?: number;
+};
+
+export type HistoricalDate = {
+  label: string;
+  start?: HistoricalDatePart;
+  end?: HistoricalDatePart;
+};
+
 export type HistoryNode = {
   id: string;
   name: string;
-  date: string;
+  date: HistoricalDate;
   theme: TopicId;
   summary: string;
-  position: {
-    x: number;
-    y: number;
-  };
   links: NodeLinks;
-  page: {
-    title: string;
-    hook: string;
-    keyPoints: string[];
-    revisionPrompt: string;
-  };
 };
 
 export type Topic = {
@@ -37,4 +39,8 @@ export type Topic = {
 
 export function defineHistoryNode(node: HistoryNode) {
   return node;
+}
+
+export function formatHistoricalDate(date: HistoricalDate) {
+  return date.label;
 }

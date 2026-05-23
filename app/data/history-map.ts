@@ -3,6 +3,11 @@ import { topics } from "@/app/data/topics";
 import type { HistoryNode, LinkMode } from "@/app/data/history-types";
 
 export { historyNodes, topics };
+export {
+  formatHistoricalDate,
+  type HistoricalDate,
+  type HistoricalDatePart,
+} from "@/app/data/history-types";
 export type { HistoryNode, LinkMode, NodeLinks, Topic, TopicId } from "@/app/data/history-types";
 
 export const nodeById = new Map(historyNodes.map((node) => [node.id, node]));
