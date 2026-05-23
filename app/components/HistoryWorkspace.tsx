@@ -1,13 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { HistoryMindMap } from "@/app/components/HistoryMindMap";
 import { NodeArticle } from "@/app/components/NodePage";
+import {
+  nodeContentLoaders,
+  type NodeContentModule,
+} from "@/app/data/generated-node-content-registry";
 import { type LinkMode, nodeById, topicById } from "@/app/data/history-map";
 
 type HistoryWorkspaceProps = {
   initialNodeId?: string | null;
+};
+
+type LoadedNodeContent = {
+  Component: ComponentType;
+  nodePage: NodeContentModule["nodePage"];
+  nodeId: string;
 };
 
 const SPLIT_DURATION_MS = 520;
@@ -46,6 +63,9 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
   const [paneNodeId, setPaneNodeId] = useState(() =>
     initialNodeId && nodeById.has(initialNodeId) ? initialNodeId : null,
   );
+  const [loadedContent, setLoadedContent] = useState<LoadedNodeContent | null>(
+    null,
+  );
   const [splitProgress, setSplitProgress] = useState(() =>
     initialNodeId && nodeById.has(initialNodeId) ? 1 : 0,
   );
@@ -59,6 +79,12 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     [paneNodeId],
   );
   const selectedTopic = selectedNode ? topicById.get(selectedNode.theme) : null;
+  const selectedContent =
+    loadedContent && loadedContent.nodeId === selectedNode?.id
+      ? loadedContent
+      : null;
+  const SelectedContent = selectedContent?.Component ?? null;
+  const selectedPage = selectedContent?.nodePage ?? null;
   const isNarrow = workspaceSize.width <= 800;
   const detailWidth = Math.min(
     620,
@@ -175,6 +201,35 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
   }, [animateSplit, selectedNodeId]);
 
   useEffect(() => {
+    if (!paneNodeId) {
+      return;
+    }
+
+    let isCurrent = true;
+    const loadContent = nodeContentLoaders[paneNodeId];
+
+    if (!loadContent) {
+      return;
+    }
+
+    loadContent().then((contentModule) => {
+      if (!isCurrent) {
+        return;
+      }
+
+      setLoadedContent({
+        Component: contentModule.default,
+        nodePage: contentModule.nodePage,
+        nodeId: paneNodeId,
+      });
+    });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [paneNodeId]);
+
+  useEffect(() => {
     return () => {
       if (splitAnimationRef.current) {
         window.cancelAnimationFrame(splitAnimationRef.current);
@@ -263,10 +318,19 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
 
             <NodeArticle
               node={selectedNode}
-              title={selectedNode.name}
-              hook={selectedNode.summary}
+              title={selectedPage?.title ?? selectedNode.name}
+              hook={selectedPage?.hook ?? selectedNode.summary}
               onNodeSelect={selectNode}
-            />
+            >
+              {SelectedContent ? (
+                <SelectedContent />
+              ) : (
+                <section className="node-section node-loading">
+                  <h2>Loading</h2>
+                  <p>Loading node content.</p>
+                </section>
+              )}
+            </NodeArticle>
           </>
         ) : null}
       </aside>
