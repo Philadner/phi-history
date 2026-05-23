@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "generate:nodes": "node scripts/generate-node-registry.mjs",
+    "predev": "pnpm generate:nodes",
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev --webpack",
+    "prebuild": "pnpm generate:nodes",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
