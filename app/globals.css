@@ -440,7 +440,7 @@ button {
   inset: 0 0 auto;
   z-index: 20;
   display: grid;
-  grid-template-columns: minmax(54px, 1fr) auto minmax(120px, 1fr);
+  grid-template-columns: minmax(54px, 1fr) auto auto auto;
   align-items: center;
   gap: 14px;
   height: var(--workspace-nav-height);
@@ -494,6 +494,54 @@ button {
 
 .workspace-nav .zoom-controls span {
   font-size: 0.72rem;
+}
+
+.revise-pile-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: rgba(8, 9, 12, 0.72);
+  color: rgba(244, 239, 226, 0.78);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 850;
+  padding: 0 12px;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.revise-pile-button span {
+  display: grid;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  place-items: center;
+  background: rgba(255, 215, 0, 0.14);
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+}
+
+.revise-pile-button:hover,
+.revise-pile-button:focus-visible,
+.revise-pile-button.is-active {
+  background: var(--gold);
+  color: #08090c;
+  outline: none;
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.24);
+}
+
+.revise-pile-button:hover span,
+.revise-pile-button:focus-visible span,
+.revise-pile-button.is-active span {
+  background: rgba(8, 9, 12, 0.16);
+  color: #08090c;
 }
 
 .workspace-map-pane,
@@ -558,7 +606,8 @@ button {
 }
 
 .pane-toolbar button,
-.pane-toolbar a {
+.pane-toolbar a,
+.pane-toolbar span {
   display: inline-flex;
   min-height: 36px;
   align-items: center;
@@ -586,6 +635,460 @@ button {
   transform: translateY(-1px);
 }
 
+.pane-toolbar span {
+  cursor: default;
+  color: rgba(244, 239, 226, 0.64);
+}
+
+.flashcard-panel {
+  display: grid;
+  gap: 16px;
+  margin: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255, 215, 0, 0.18);
+  border-radius: 8px;
+  background: rgba(12, 14, 20, 0.76);
+  box-shadow: 0 18px 70px rgba(0, 0, 0, 0.26);
+}
+
+.flashcard-panel-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.flashcard-panel-header h2 {
+  margin: 0;
+  color: #fff8e8;
+  font-size: 1rem;
+  font-weight: 860;
+  line-height: 1.15;
+}
+
+.flashcard-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+
+.flashcard-stats span {
+  min-height: 24px;
+  border: 1px solid rgba(255, 215, 0, 0.14);
+  border-radius: 999px;
+  color: rgba(244, 239, 226, 0.66);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 4px 8px;
+}
+
+.flashcard-stack {
+  position: relative;
+  display: grid;
+  min-height: 250px;
+  place-items: center;
+  perspective: 1200px;
+}
+
+.flashcard-stack.is-list {
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+  perspective: none;
+}
+
+.flashcard {
+  --drag-x: 0px;
+  --drag-rotate: 0deg;
+  --card-offset: 0;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: min(100%, 420px);
+  min-height: 235px;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--card-color) 48%, transparent);
+  border-radius: 8px;
+  background: transparent;
+  color: #fff8e8;
+  cursor: pointer;
+  padding: 0;
+  transform:
+    translateX(var(--drag-x))
+    translateY(calc(var(--card-offset) * 10px))
+    scale(calc(1 - var(--card-offset) * 0.045))
+    rotate(var(--drag-rotate));
+  transform-style: preserve-3d;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 180ms ease;
+}
+
+.flashcard-stack.is-list .flashcard {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-height: 154px;
+  margin: 0;
+  transform: none;
+}
+
+.flashcard-stack.is-dragging .flashcard.is-top {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.flashcard:disabled {
+  cursor: default;
+}
+
+.flashcard.is-top {
+  z-index: 3;
+  box-shadow:
+    0 22px 80px rgba(0, 0, 0, 0.42),
+    0 0 34px color-mix(in srgb, var(--card-color) 18%, transparent);
+}
+
+.flashcard-stack.is-list .flashcard.is-top {
+  z-index: auto;
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.26),
+    0 0 24px color-mix(in srgb, var(--card-color) 12%, transparent);
+}
+
+.flashcard-stack.is-list .flashcard.is-active-list-card {
+  border-color: rgba(255, 215, 0, 0.52);
+  box-shadow:
+    0 18px 54px rgba(0, 0, 0, 0.34),
+    0 0 32px color-mix(in srgb, var(--card-color) 22%, transparent);
+}
+
+.flashcard:not(.is-top) {
+  z-index: calc(2 - var(--card-offset));
+  opacity: calc(1 - var(--card-offset) * 0.2);
+  pointer-events: none;
+}
+
+.flashcard-stack.is-list .flashcard:not(.is-top) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.flashcard.is-known {
+  border-color: rgba(97, 219, 154, 0.72);
+  box-shadow:
+    0 22px 80px rgba(0, 0, 0, 0.42),
+    -14px 0 44px rgba(97, 219, 154, 0.2);
+}
+
+.flashcard.is-revise {
+  border-color: rgba(255, 215, 0, 0.72);
+  box-shadow:
+    0 22px 80px rgba(0, 0, 0, 0.42),
+    14px 0 44px rgba(255, 215, 0, 0.22);
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  min-height: 235px;
+  border-radius: 8px;
+  background:
+    radial-gradient(
+      circle at 20% 0%,
+      color-mix(in srgb, var(--card-color) 24%, transparent),
+      transparent 38%
+    ),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.018)),
+    rgba(8, 9, 12, 0.96);
+  backface-visibility: hidden;
+  overflow-wrap: anywhere;
+  padding: 24px;
+  text-align: left;
+}
+
+.flashcard-stack.is-list .flashcard-face {
+  min-height: 154px;
+  padding: 18px;
+}
+
+.flashcard-front {
+  transform: rotateY(0deg);
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+.flashcard-stack.is-flipped:not(.is-list) .flashcard.is-top,
+.flashcard-stack.is-flipped.is-list .flashcard.is-active-list-card {
+  transform:
+    translateX(var(--drag-x))
+    translateY(calc(var(--card-offset) * 10px))
+    scale(calc(1 - var(--card-offset) * 0.045))
+    rotate(var(--drag-rotate))
+    rotateY(180deg);
+}
+
+.flashcard-stack.is-flipped.is-list .flashcard.is-active-list-card {
+  transform: rotateY(180deg);
+}
+
+.flashcard-meta {
+  color: var(--card-color);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 850;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.flashcard strong {
+  color: #fff8e8;
+  font-size: clamp(1.05rem, 2.5vw, 1.52rem);
+  font-weight: 820;
+  letter-spacing: 0;
+  line-height: 1.18;
+}
+
+.flashcard-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.flashcard-actions button {
+  min-height: 38px;
+  border: 1px solid rgba(255, 215, 0, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 239, 226, 0.76);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 850;
+  padding: 0 12px;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.flashcard-actions button:hover,
+.flashcard-actions button:focus-visible {
+  background: var(--gold);
+  color: #08090c;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.flashcard-actions span {
+  color: rgba(244, 239, 226, 0.58);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+.flashcard-empty {
+  margin: 0;
+  color: rgba(244, 239, 226, 0.68);
+  line-height: 1.5;
+}
+
+.flashcard-pile-controls {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px 0;
+}
+
+.flashcard-pile-tabs,
+.flashcard-list-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flashcard-pile-tabs .is-primary {
+  grid-column: 1 / -1;
+}
+
+.flashcard-pile-tabs button,
+.flashcard-list-controls button,
+.flashcard-list button {
+  border: 1px solid rgba(255, 215, 0, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 239, 226, 0.76);
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.flashcard-pile-tabs button,
+.flashcard-list-controls button {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 850;
+  padding: 0 12px;
+}
+
+.flashcard-list-controls {
+  padding: 0 16px 16px;
+}
+
+.flashcard-pile-tabs button span,
+.flashcard-list-controls button span {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  place-items: center;
+  background: rgba(255, 215, 0, 0.1);
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+}
+
+.flashcard-pile-tabs button small {
+  margin-left: auto;
+  color: rgba(244, 239, 226, 0.52);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.62rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.flashcard-pile-tabs button:hover,
+.flashcard-pile-tabs button:focus-visible,
+.flashcard-pile-tabs button.is-active,
+.flashcard-list-controls button:hover,
+.flashcard-list-controls button:focus-visible,
+.flashcard-list-controls button.is-active,
+.flashcard-list button:hover,
+.flashcard-list button:focus-visible {
+  border-color: rgba(255, 215, 0, 0.38);
+  background: rgba(255, 215, 0, 0.08);
+  color: #fff8e8;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.flashcard-list-dropdown {
+  margin: 0 16px 16px;
+  border: 1px solid rgba(255, 215, 0, 0.14);
+  border-radius: 8px;
+  background: rgba(8, 9, 12, 0.44);
+  overflow: hidden;
+}
+
+.flashcard-list {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+
+.flashcard-list button {
+  display: grid;
+  gap: 4px;
+  min-height: 58px;
+  padding: 10px;
+  text-align: left;
+}
+
+.flashcard-list button span {
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.64rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.flashcard-list button strong {
+  color: #fff8e8;
+  font-size: 0.82rem;
+  font-weight: 760;
+  line-height: 1.25;
+}
+
+.flashcard-list-empty {
+  margin: 0;
+  padding: 0 12px 12px;
+  color: rgba(244, 239, 226, 0.58);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.flashcard-demo-page {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(360px, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  min-height: 100vh;
+  overflow: auto;
+  padding: clamp(22px, 5vw, 72px);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 215, 0, 0.13), transparent 34%),
+    radial-gradient(circle at 90% 75%, rgba(201, 79, 79, 0.16), transparent 32%),
+    #08090c;
+}
+
+.flashcard-demo-copy {
+  display: grid;
+  gap: 18px;
+}
+
+.flashcard-demo-copy h1 {
+  margin: 0;
+  color: #fff8e8;
+  font-size: clamp(2.4rem, 7vw, 5.6rem);
+  font-weight: 880;
+  letter-spacing: 0;
+  line-height: 0.92;
+}
+
+.flashcard-demo-copy p:not(.eyebrow) {
+  max-width: 560px;
+  margin: 0;
+  color: rgba(244, 239, 226, 0.72);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  line-height: 1.55;
+}
+
+.flashcard-demo-node {
+  display: grid;
+  gap: 6px;
+  max-width: 360px;
+  border: 1px solid rgba(255, 215, 0, 0.18);
+  border-radius: 8px;
+  background: rgba(12, 14, 20, 0.72);
+  padding: 16px;
+}
+
+.flashcard-demo-node span {
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.68rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.flashcard-demo-node strong {
+  color: #fff8e8;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
 .workspace-detail-pane .node-article {
   max-width: none;
   padding: 16px;
@@ -606,7 +1109,7 @@ button {
 }
 
 .node-page {
-  min-height: 100vh;
+  height: 100vh;
   overflow: auto;
   padding: 28px;
   background:
@@ -696,7 +1199,256 @@ button {
   color: rgba(244, 239, 226, 0.78);
   line-height: 1.55;
 }
+/* For me to use when designing */
+.content-card,
+.image-card,
+.quote-card,
+.fact-card {
+  border: 1px solid rgba(255, 215, 0, 0.18);
+  border-radius: 8px;
+  background: rgba(12, 14, 20, 0.76);
+  box-shadow: 0 18px 70px rgba(0, 0, 0, 0.32);
+  color: rgba(244, 239, 226, 0.78);
+  line-height: 1.55;
+  padding: clamp(18px, 3vw, 30px);
+}
 
+.content-card p,
+.image-card p,
+.quote-card p,
+.fact-card p {
+  margin: 0;
+}
+
+.content-card p + p,
+.image-card p + p,
+.fact-card p + p {
+  margin-top: 12px;
+}
+
+.gold-heading {
+  margin: 0 0 12px;
+  color: var(--gold);
+  font-size: 0.92rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.white-heading {
+  margin: 0 0 10px;
+  color: #fff8e8;
+  font-size: clamp(1.25rem, 2vw, 1.9rem);
+  font-weight: 860;
+  line-height: 1.08;
+}
+
+.white-subheading {
+  margin: 0 0 10px;
+  color: rgba(255, 248, 232, 0.9);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 760;
+  line-height: 1.2;
+}
+
+.muted-copy {
+  color: rgba(244, 239, 226, 0.72);
+  line-height: 1.6;
+}
+
+.small-note {
+  color: rgba(244, 239, 226, 0.58);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.media-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 34%);
+  gap: clamp(16px, 3vw, 26px);
+  align-items: start;
+}
+
+.media-row.media-left {
+  grid-template-columns: minmax(180px, 34%) minmax(0, 1fr);
+}
+
+.media-row.media-left .media-copy {
+  order: 2;
+}
+
+.media-row.media-left .image-card {
+  order: 1;
+}
+
+.image-card {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+
+.image-card img,
+.content-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  cursor: zoom-in;
+  object-fit: cover;
+}
+
+.image-card figcaption,
+.image-caption {
+  color: rgba(244, 239, 226, 0.58);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.image-right {
+  float: right;
+  width: min(320px, 42%);
+  margin: 0 0 16px 22px;
+}
+
+.image-left {
+  float: left;
+  width: min(320px, 42%);
+  margin: 0 22px 16px 0;
+}
+
+.quote-card {
+  border-left: 4px solid var(--gold);
+  color: rgba(255, 248, 232, 0.86);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 680;
+}
+
+.fact-card {
+  border-color: rgba(255, 215, 0, 0.3);
+  background: rgba(255, 215, 0, 0.07);
+}
+
+.fact-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 20px;
+  color: rgba(244, 239, 226, 0.78);
+  line-height: 1.55;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.content-pill {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 239, 226, 0.78);
+  font-size: 0.78rem;
+  font-weight: 760;
+  padding: 0 10px;
+}
+
+.clear-floats::after {
+  display: table;
+  clear: both;
+  content: "";
+}
+
+.image-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.86);
+  animation: lightbox-fade-in 180ms ease-out;
+  cursor: zoom-out;
+}
+
+.image-lightbox::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 215, 0, 0.08), transparent 42%),
+    rgba(8, 9, 12, 0.18);
+  content: "";
+  pointer-events: none;
+}
+
+.image-lightbox-img {
+  z-index: 1;
+  display: block;
+  max-width: min(92vw, 1500px);
+  max-height: 88vh;
+  border: 1px solid rgba(255, 215, 0, 0.24);
+  border-radius: 8px;
+  box-shadow:
+    0 28px 120px rgba(0, 0, 0, 0.74),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  cursor: zoom-in;
+  object-fit: contain;
+  transform: scale(var(--image-zoom));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+}
+
+.image-lightbox-close {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 2;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 215, 0, 0.36);
+  border-radius: 999px;
+  place-items: center;
+  background: rgba(8, 9, 12, 0.86);
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.image-lightbox-close:hover,
+.image-lightbox-close:focus-visible {
+  background: var(--gold);
+  color: #08090c;
+  outline: none;
+  transform: scale(1.05);
+}
+
+@keyframes lightbox-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* Back to preset */
 .prompt p,
 .empty-links {
   margin: 0;
@@ -763,7 +1515,7 @@ button {
   }
 
   .workspace-nav {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 34px minmax(0, 1fr) auto auto;
     gap: 8px;
     padding: 5px 10px;
   }
@@ -779,6 +1531,35 @@ button {
 
   .workspace-nav .zoom-controls {
     grid-template-columns: 26px minmax(40px, auto) 26px;
+  }
+
+  .revise-pile-button {
+    min-height: 32px;
+    max-width: 104px;
+    gap: 6px;
+    font-size: 0.68rem;
+    padding: 0 8px;
+  }
+
+  .flashcard-panel {
+    margin: 12px;
+    padding: 12px;
+  }
+
+  .flashcard-panel-header,
+  .flashcard-actions {
+    gap: 8px;
+  }
+
+  .flashcard-actions button {
+    font-size: 0.68rem;
+    padding: 0 8px;
+  }
+
+  .flashcard-demo-page {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding-top: 42px;
   }
 
   .workspace-map-pane {
@@ -820,5 +1601,23 @@ button {
 
   .node-links-grid {
     grid-template-columns: 1fr;
+  }
+
+  .content-grid,
+  .media-row,
+  .media-row.media-left {
+    grid-template-columns: 1fr;
+  }
+
+  .media-row.media-left .media-copy,
+  .media-row.media-left .image-card {
+    order: initial;
+  }
+
+  .image-right,
+  .image-left {
+    float: none;
+    width: 100%;
+    margin: 0 0 16px;
   }
 }

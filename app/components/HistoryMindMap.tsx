@@ -44,24 +44,55 @@ type LayoutTarget = {
   y: number;
 };
 
-const canvas = {
+const referenceViewport = {
   width: 1400,
   height: 820,
 };
 
+const canvas = {
+  width: Math.max(2200, historyNodes.length * 68),
+  height: Math.max(1500, historyNodes.length * 52),
+};
+
 const modeLabels: Record<LinkMode, string> = {
   chronological: "Chronology",
-  teaching: "Teaching",
+  teaching: "Related",
   topic: "Topic web",
 };
 
-const topicCenters: Record<TopicId, { x: number; y: number }> = {
+const preferredTopicCenters: Partial<Record<TopicId, { x: number; y: number }>> = {
   revolution: { x: 370, y: 270 },
   rights: { x: 500, y: 560 },
   empire: { x: 860, y: 260 },
   industry: { x: 910, y: 560 },
   war: { x: 1110, y: 410 },
 };
+
+const topicCenters = new Map<TopicId, { x: number; y: number }>(
+  topics.map((topic, index) => {
+    const preferredCenter = preferredTopicCenters[topic.id];
+    if (preferredCenter) {
+      return [topic.id, preferredCenter];
+    }
+
+    const angle = -Math.PI / 2 + (index / Math.max(1, topics.length)) * Math.PI * 2;
+
+    return [
+      topic.id,
+      {
+        x: canvas.width / 2 + Math.cos(angle) * 440,
+        y: canvas.height / 2 + Math.sin(angle) * 260,
+      },
+    ];
+  }),
+);
+
+function getTopicCenter(topicId: TopicId) {
+  return topicCenters.get(topicId) ?? {
+    x: canvas.width / 2,
+    y: canvas.height / 2,
+  };
+}
 
 function makeLinks() {
   const mergedLinks = new Map<string, SimLink>();
@@ -95,7 +126,7 @@ function makeInitialNodes(): SimNode[] {
     const topicIndex = topicCounts.get(node.theme) ?? 0;
     topicCounts.set(node.theme, topicIndex + 1);
 
-    const center = topicCenters[node.theme];
+    const center = getTopicCenter(node.theme);
     const angle = index * 1.92 + topicIndex * 0.7;
     const distance = 64 + topicIndex * 24;
 
@@ -208,7 +239,7 @@ function getTopicBounds(
 }
 
 const PROXIMITY_RADIUS = 170;
-const MIN_ZOOM = 0.45;
+const MIN_ZOOM = 0.16;
 const MAX_ZOOM = 1.8;
 const EXPAND_ALL_ZOOM = 1;
 const GRID_BASE = 42;
@@ -229,6 +260,7 @@ type ColorWipeState = {
 };
 
 type HistoryMindMapProps = {
+  focusNodeId?: string | null;
   mode: LinkMode;
   onNodeSelect?: (nodeId: string) => void;
   selectedNodeId?: string | null;
@@ -237,6 +269,7 @@ type HistoryMindMapProps = {
 };
 
 export function HistoryMindMap({
+  focusNodeId = null,
   mode,
   onNodeSelect,
   selectedNodeId,
@@ -259,6 +292,8 @@ export function HistoryMindMap({
   const modeRef = useRef(mode);
   const panRef = useRef(pan);
   const zoomRef = useRef(zoom);
+  const focusNodeRef = useRef(focusNodeId);
+  const isReframingRef = useRef(false);
   const wipeActiveRef = useRef(false);
   const viewportAnimationRef = useRef<number | null>(null);
   const dragRef = useRef<{
@@ -267,7 +302,7 @@ export function HistoryMindMap({
   } | null>(null);
   const allLinks = useMemo(() => makeLinks(), []);
   const viewportMetrics = useMemo(() => {
-    const baseScale = stageSize.height / canvas.height;
+    const baseScale = stageSize.height / referenceViewport.height;
 
     return {
       baseScale,
@@ -289,6 +324,7 @@ export function HistoryMindMap({
       window.cancelAnimationFrame(viewportAnimationRef.current);
       viewportAnimationRef.current = null;
     }
+    isReframingRef.current = false;
     setIsReframing(false);
   }, []);
 
@@ -309,6 +345,7 @@ export function HistoryMindMap({
       const startZoom = zoomRef.current;
       const startTime = performance.now();
 
+      isReframingRef.current = true;
       setIsReframing(true);
 
       const easeOutCubic = (value: number) => 1 - Math.pow(1 - value, 3);
@@ -328,6 +365,7 @@ export function HistoryMindMap({
           viewportAnimationRef.current = window.requestAnimationFrame(step);
         } else {
           viewportAnimationRef.current = null;
+          isReframingRef.current = false;
           setIsReframing(false);
         }
       };
@@ -344,7 +382,7 @@ export function HistoryMindMap({
     }
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
-    const baseScale = rect.height / canvas.height;
+    const baseScale = rect.height / referenceViewport.height;
     const originX = (rect.width - canvas.width * baseScale) / 2;
     const originY = (rect.height - canvas.height * baseScale) / 2;
     const graphScale = baseScale * zoomRef.current;
@@ -372,7 +410,7 @@ export function HistoryMindMap({
     const localX = event.clientX - rect.left;
     const localY = event.clientY - rect.top;
     const currentZoom = zoomRef.current;
-    const baseScale = rect.height / canvas.height;
+    const baseScale = rect.height / referenceViewport.height;
     const originX = (rect.width - canvas.width * baseScale) / 2;
     const originY = (rect.height - canvas.height * baseScale) / 2;
     const currentScale = baseScale * currentZoom;
@@ -483,6 +521,10 @@ export function HistoryMindMap({
   }, [zoom]);
 
   useEffect(() => {
+    focusNodeRef.current = focusNodeId;
+  }, [focusNodeId]);
+
+  useEffect(() => {
     panRef.current = pan;
   }, [pan]);
 
@@ -558,7 +600,7 @@ export function HistoryMindMap({
         const manifest = historyNodes[index];
 
         if (currentMode === "topic") {
-          const topicCenter = topicCenters[manifest.theme];
+          const topicCenter = getTopicCenter(manifest.theme);
 
           node.vx += (canvas.width / 2 - node.x) * 0.0008;
           node.vy += (canvas.height / 2 - node.y) * 0.0008;
@@ -632,6 +674,35 @@ export function HistoryMindMap({
       });
 
       nodeRef.current = nextNodes;
+
+      const focusedNode = focusNodeRef.current
+        ? nextNodes.find((node) => node.id === focusNodeRef.current)
+        : null;
+
+      if (
+        focusedNode &&
+        !dragRef.current &&
+        !wipeActiveRef.current &&
+        !isReframingRef.current
+      ) {
+        const nextZoom = Math.max(zoomRef.current, FOCUS_ZOOM);
+        const nextScale = viewportMetrics.baseScale * nextZoom;
+
+        setViewport(
+          {
+            x:
+              stageSize.width * FOCUS_PAN_X -
+              viewportMetrics.originX -
+              focusedNode.x * nextScale,
+            y:
+              stageSize.height * FOCUS_PAN_Y -
+              viewportMetrics.originY -
+              focusedNode.y * nextScale,
+          },
+          nextZoom,
+        );
+      }
+
       frame += 1;
 
       if (frame % 2 === 0) {
@@ -644,7 +715,16 @@ export function HistoryMindMap({
     raf = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(raf);
-  }, [allLinks, commitTargets]);
+  }, [
+    allLinks,
+    commitTargets,
+    setViewport,
+    stageSize.height,
+    stageSize.width,
+    viewportMetrics.baseScale,
+    viewportMetrics.originX,
+    viewportMetrics.originY,
+  ]);
 
   const nodePositions = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
@@ -652,11 +732,11 @@ export function HistoryMindMap({
   );
 
   useEffect(() => {
-    if (!selectedNodeId) {
+    if (!focusNodeId) {
       return;
     }
 
-    const selectedPosition = nodeRef.current.find((node) => node.id === selectedNodeId);
+    const selectedPosition = nodeRef.current.find((node) => node.id === focusNodeId);
     if (!selectedPosition) {
       return;
     }
@@ -677,7 +757,7 @@ export function HistoryMindMap({
     animateViewport(nextPan, nextZoom);
   }, [
     animateViewport,
-    selectedNodeId,
+    focusNodeId,
     stageSize.height,
     stageSize.width,
     viewportMetrics.originX,
@@ -701,7 +781,7 @@ export function HistoryMindMap({
       }));
   }, [allLinks, mode, nodePositions]);
 
-  const focusedNodeId = hoveredNode ?? selectedNodeId ?? null;
+  const focusedNodeId = hoveredNode ?? selectedNodeId ?? focusNodeId ?? null;
   const shouldExpandAll = zoom >= EXPAND_ALL_ZOOM;
 
   const gridLevelExact = -Math.log2(viewportMetrics.scale);
@@ -844,11 +924,16 @@ export function HistoryMindMap({
   
               const isHovered = hoveredNode === node.id;
               const isSelected = selectedNodeId === node.id;
+              const isFocusedByFlashcard = focusNodeId === node.id;
               const distance = mouse
                 ? Math.hypot(mouse.x - position.x, mouse.y - position.y)
                 : Infinity;
               const isExpanded =
-                shouldExpandAll || isHovered || isSelected || distance < PROXIMITY_RADIUS;
+                shouldExpandAll ||
+                isHovered ||
+                isSelected ||
+                isFocusedByFlashcard ||
+                distance < PROXIMITY_RADIUS;
   
               return (
                 <Link

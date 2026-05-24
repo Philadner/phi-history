@@ -14,7 +14,7 @@ const linkModes: LinkMode[] = ["chronological", "teaching", "topic"];
 
 const linkTitles: Record<LinkMode, string> = {
   chronological: "Chronological Links",
-  teaching: "Teaching Links",
+  teaching: "Related Links",
   topic: "Topic Links",
 };
 

@@ -5,7 +5,10 @@ export type TopicId =
   | "empire"
   | "industry"
   | "rights"
-  | "war";
+  | "war"
+  | "crime-and-punishment"
+  | "religion"
+  | "elizabethan-england";
 
 export type NodeLinks = Record<LinkMode, string[]>;
 
