@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Raleigh tried to start a colony at Roanoke.",
   links: {
     chronological: ["ee-raleigh-failures"],
-    teaching: ["ee-raleigh-failures", "ee-exploration-motives", "ee-drake-significance"],
-    topic: ["ee-raleigh-failures", "ee-exploration-motives", "ee-drake-significance"],
+    teaching: ["ee-raleigh-failures", "ee-exploration-motives", "ee-exploration-technology", "ee-drake-significance"],
+    topic: ["ee-raleigh-failures", "ee-exploration-motives", "ee-exploration-technology", "ee-drake-significance"],
   },
 });

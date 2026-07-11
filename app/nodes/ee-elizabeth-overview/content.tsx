@@ -10,24 +10,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Elizabeth became queen in 1558 and ruled until 1603.",
-          "England was mainly rural, but towns, trade, and politics were changing fast.",
-          "Religion, government, and social rank all mattered a great deal in Elizabethan England.",
+          "Elizabeth became queen in 1558 and ruled until 1603, right after the unstable reigns of Edward VI and Mary I.",
+          "England was still mostly rural, but trade, towns, and overseas links were growing.",
+          "Religion, hierarchy, and foreign danger shaped nearly every decision in her reign.",
         ]}
       />
 
       <div className="content-card">
         <p className="gold-heading">A changing kingdom</p>
-        <p>Most people still lived and worked in the countryside, but towns were growing and more people were linked by trade.</p>
-        <p>Elizabeth had to deal with money problems, religious division, and threats from abroad.</p>
-        <p>She also had to prove that a woman could rule successfully.</p>
+        <p>Most people still lived and worked in the countryside, but towns such as London were growing and merchants were becoming more important.</p>
+        <p>Elizabeth inherited money problems, religious division, and doubts about whether a woman could rule alone.</p>
+        <p>She also faced the wider tension of England being a Protestant kingdom in a Europe dominated by Catholic powers such as Spain.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">The big themes</p>
-        <p>Her government relied on court, Privy Council, Parliament, and local officers.</p>
-        <p>Her religious settlement tried to keep Catholics and Protestants under control.</p>
-        <p>Social rank was strict, and people were expected to respect those above them.</p>
+        <p>Her government relied on court, Privy Council, Parliament, Lords Lieutenant, and JPs rather than a modern civil service.</p>
+        <p>Her Religious Settlement tried to keep both Protestants and Catholics loyal by creating a carefully balanced middle way.</p>
+        <p>Social rank was strict: the monarch stood at the top, and everyone was expected to know their place.</p>
       </div>
 
       <NodeRevisionPrompt>

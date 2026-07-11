@@ -10,24 +10,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Society was based on rank, land, and wealth, with the monarch at the top.",
-          "Most people lived in the countryside and were yeomen, tenant farmers, labouring poor, or vagabonds.",
-          "Town society was also based on wealth, with merchants and professionals above skilled and unskilled workers.",
+          "Society was based on rank, land, and wealth, with the monarch at the top and the poor at the bottom.",
+          "Most people lived in the countryside as yeomen, tenant farmers, labouring poor, or vagabonds.",
+          "Town society was also ranked by wealth, with merchants and professionals above skilled and unskilled workers.",
         ]}
       />
 
       <div className="content-card">
         <p className="gold-heading">The countryside</p>
-        <p>The nobility and gentry were above most ordinary people.</p>
-        <p>Below them were yeomen, tenant farmers, and the landless poor.</p>
-        <p>People were expected to show respect to those above them and care for those below.</p>
+        <p>The nobility and gentry sat near the top of the social order because they owned land, had status, and often served the queen.</p>
+        <p>Below them were yeomen, tenant farmers, labouring poor, and the vagabonds who had no settled home or job.</p>
+        <p>People were expected to show respect to those above them and support those below, especially within the household and village.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Towns</p>
-        <p>Merchants were near the top because they owned a lot of property and money.</p>
-        <p>Professionals came next, then skilled workers, then unskilled workers and farmers.</p>
-        <p>Wealth shaped status in towns just as land shaped status in the countryside.</p>
+        <p>Merchants were near the top in towns because they owned property, traded widely, and could become very rich.</p>
+        <p>Professionals came next, then skilled workers, then unskilled workers and labourers.</p>
+        <p>Wealth shaped status in towns just as land shaped status in the countryside, so social rank stayed rigid even as the economy changed.</p>
       </div>
 
       <NodeRevisionPrompt>

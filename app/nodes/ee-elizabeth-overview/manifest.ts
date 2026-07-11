@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "An overview of Elizabethan England, including government, religion, society, and threats.",
   links: {
     chronological: ["ee-key-people"],
-    teaching: ["ee-problems-1558", "ee-government", "ee-religious-settlement"],
-    topic: ["ee-problems-1558", "ee-government", "ee-religious-settlement"],
+    teaching: ["ee-problems-1558", "ee-key-people", "ee-government", "ee-religious-settlement", "ee-catholic-challenge"],
+    topic: ["ee-problems-1558", "ee-key-people", "ee-government", "ee-religious-settlement"],
   },
 });

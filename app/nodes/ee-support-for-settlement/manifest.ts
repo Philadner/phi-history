@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabeth won support for the Religious Settlement through rules, ritual, and propaganda.",
   links: {
     chronological: ["ee-catholic-challenge"],
-    teaching: ["ee-religious-settlement", "ee-catholic-challenge", "ee-middle-way", "cp-elizabeth-religious-settlement", "cp-early-modern-puritans"],
-    topic: ["ee-religious-settlement", "ee-catholic-challenge", "ee-middle-way"],
+    teaching: ["ee-religious-settlement", "ee-acts-of-supremacy-uniformity", "ee-middle-way", "ee-catholic-challenge", "cp-elizabeth-religious-settlement"],
+    topic: ["ee-religious-settlement", "ee-acts-of-supremacy-uniformity", "ee-middle-way", "ee-catholic-challenge"],
   },
 });

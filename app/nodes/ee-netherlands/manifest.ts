@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How the Netherlands became a major reason for war between England and Spain.",
   links: {
     chronological: ["ee-road-to-war-spain"],
-    teaching: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada"],
-    topic: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada"],
+    teaching: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada", "ee-drake-spain"],
+    topic: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada", "ee-drake-spain"],
   },
 });

@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabeth used education, image, and political skill to solve problems.",
   links: {
     chronological: ["ee-catholics-protestants"],
-    teaching: ["ee-problems-1558", "ee-middle-way", "ee-government"],
-    topic: ["ee-problems-1558", "ee-middle-way", "ee-government"],
+    teaching: ["ee-problems-1558", "ee-middle-way", "ee-government", "ee-key-people", "ee-support-for-settlement"],
+    topic: ["ee-problems-1558", "ee-middle-way", "ee-government", "ee-key-people"],
   },
 });

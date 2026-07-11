@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "The two main laws that set up the Elizabethan religious settlement.",
   links: {
-    chronological: ["ee-support-for-settlement"],
-    teaching: ["ee-religious-settlement", "ee-support-for-settlement", "ee-catholics-protestants", "cp-elizabeth-religious-settlement", "cp-henry-viii-reformation"],
-    topic: ["ee-religious-settlement", "ee-support-for-settlement", "ee-catholics-protestants"],
+    chronological: ["ee-middle-way"],
+    teaching: ["ee-religious-settlement", "ee-middle-way", "ee-support-for-settlement", "ee-catholics-protestants", "cp-early-modern-heresy-treason"],
+    topic: ["ee-religious-settlement", "ee-middle-way", "ee-support-for-settlement", "ee-catholics-protestants"],
   },
 });

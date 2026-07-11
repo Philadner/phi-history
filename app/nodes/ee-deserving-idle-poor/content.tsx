@@ -21,16 +21,23 @@ export default function NodeContent() {
 
       <div className="content-card">
         <p className="gold-heading">Deserving poor</p>
-        <p>Many Elizabethans believed helping the poor was a Christian duty.</p>
-        <p>Those who truly could not work were more likely to get relief and support.</p>
-        <p>This showed sympathy as well as control.</p>
+        <p>Many Elizabethans believed helping the poor was a Christian duty, so people who were too young, too old, or too ill to work were often seen as worthy of help.</p>
+        <p>These people were given Poor Relief so they could survive when they had no way to earn money themselves.</p>
+        <p>This shows that Elizabethan attitudes were not just harsh: they also included real sympathy.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Idle poor</p>
-        <p>People who could work but did not were often seen as a threat to order.</p>
-        <p>They could be branded, whipped, or imprisoned.</p>
-        <p>Elizabethans feared that vagabonds would cause trouble in towns.</p>
+        <p>People who could work but did not were often called vagabonds and were seen as a threat to order.</p>
+        <p>They could be branded, whipped, or imprisoned, especially if they were caught begging or wandering repeatedly.</p>
+        <p>Elizabethans feared that people without work would cause disorder in towns and encourage crime.</p>
+      </div>
+
+      <div className="content-card">
+        <p className="gold-heading">Why the distinction mattered</p>
+        <p>The key idea was that poverty was not treated as one single problem.</p>
+        <p>Elizabethans tried to separate people who genuinely needed help from those they believed should work instead.</p>
+        <p>That made Poor Relief a mix of charity, punishment, and social control.</p>
       </div>
 
       <NodeRevisionPrompt>

@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Drake sailed around the world and attacked Spanish wealth.",
   links: {
     chronological: ["ee-drake-significance"],
-    teaching: ["ee-drake-significance", "ee-drake-spain", "ee-exploration-motives"],
-    topic: ["ee-drake-significance", "ee-drake-spain", "ee-exploration-motives"],
+    teaching: ["ee-drake-significance", "ee-drake-spain", "ee-exploration-motives", "cp-early-modern-smuggling"],
+    topic: ["ee-drake-significance", "ee-drake-spain", "ee-exploration-motives", "ee-exploration-technology"],
   },
 });

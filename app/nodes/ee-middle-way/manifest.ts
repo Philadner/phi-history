@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "Elizabeth's attempt to create a compromise religion between Catholics and Protestants.",
   links: {
-    chronological: ["ee-northern-earls-revolt"],
-    teaching: ["ee-religious-settlement", "ee-elizabeth-strengths", "ee-support-for-settlement"],
-    topic: ["ee-religious-settlement", "ee-elizabeth-strengths", "ee-support-for-settlement"],
+    chronological: ["ee-support-for-settlement"],
+    teaching: ["ee-religious-settlement", "ee-acts-of-supremacy-uniformity", "ee-support-for-settlement", "ee-catholics-protestants", "cp-elizabeth-religious-settlement"],
+    topic: ["ee-religious-settlement", "ee-acts-of-supremacy-uniformity", "ee-support-for-settlement", "ee-catholics-protestants"],
   },
 });

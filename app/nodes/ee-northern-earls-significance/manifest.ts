@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why the Northern Earls Revolt mattered and how Elizabeth responded.",
   links: {
     chronological: ["ee-ridolfi-plot"],
-    teaching: ["ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-catholic-challenge"],
-    topic: ["ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-catholic-challenge"],
+    teaching: ["ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-catholic-challenge", "ee-mary-queen-scots-threat", "cp-early-modern-heresy-treason"],
+    topic: ["ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-catholic-challenge", "ee-mary-queen-scots-threat"],
   },
 });

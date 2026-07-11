@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "The Babington Plot was the final plot that led directly to Mary, Queen of Scots being executed.",
   links: {
     chronological: ["ee-mary-execution"],
-    teaching: ["ee-throckmorton-plot", "ee-mary-execution", "ee-mary-queen-scots-threat", "cp-gunpowder-plot", "cp-early-modern-heresy-treason"],
-    topic: ["ee-throckmorton-plot", "ee-mary-execution", "ee-mary-queen-scots-threat"],
+    teaching: ["ee-throckmorton-plot", "ee-mary-execution", "ee-mary-queen-scots-threat", "ee-catholic-challenge", "cp-gunpowder-plot"],
+    topic: ["ee-throckmorton-plot", "ee-mary-execution", "ee-mary-queen-scots-threat", "ee-catholic-challenge"],
   },
 });

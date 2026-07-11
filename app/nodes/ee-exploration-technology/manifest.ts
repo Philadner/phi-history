@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How new ships and navigation tools helped Elizabethan explorers go further.",
   links: {
     chronological: ["ee-drake-circumnavigation"],
-    teaching: ["ee-exploration-motives", "ee-drake-circumnavigation", "ee-raleigh-roanoke"],
-    topic: ["ee-exploration-motives", "ee-drake-circumnavigation", "ee-raleigh-roanoke"],
+    teaching: ["ee-exploration-motives", "ee-drake-circumnavigation", "ee-raleigh-roanoke", "ee-drake-significance"],
+    topic: ["ee-exploration-motives", "ee-drake-circumnavigation", "ee-raleigh-roanoke", "ee-drake-significance"],
   },
 });

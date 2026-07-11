@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "The main reasons England defeated the Spanish Armada.",
   links: {
-    chronological: ["ee-education"],
-    teaching: ["ee-spanish-armada", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
-    topic: ["ee-spanish-armada", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
+    chronological: [],
+    teaching: ["ee-spanish-armada", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
+    topic: ["ee-spanish-armada", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
   },
 });

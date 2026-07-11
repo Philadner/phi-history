@@ -53,7 +53,7 @@ export function NodePage({ node, title, hook, children }: NodePageProps) {
       {topic ? <PageColorWipe nodeId={node.id} fallbackColor={topic.color} /> : null}
 
       <nav className="node-nav" aria-label="Node navigation">
-        <Link href="/">Back to map</Link>
+        <Link href="/map">Back to map</Link>
       </nav>
 
       <NodeArticle node={node} title={title} hook={hook}>

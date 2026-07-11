@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "The games, sports, music, and dancing that Elizabethans enjoyed.",
   links: {
     chronological: ["ee-theatre-literature"],
-    teaching: ["ee-theatre-literature", "ee-education", "ee-society-hierarchy"],
-    topic: ["ee-theatre-literature", "ee-education", "ee-society-hierarchy"],
+    teaching: ["ee-theatre-literature", "ee-education", "ee-society-hierarchy", "ee-poverty-causes"],
+    topic: ["ee-theatre-literature", "ee-education", "ee-society-hierarchy", "ee-poverty-causes"],
   },
 });

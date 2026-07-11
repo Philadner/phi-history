@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How education worked for different groups in Elizabethan England.",
   links: {
     chronological: ["ee-leisure"],
-    teaching: ["ee-society-hierarchy", "ee-leisure", "ee-theatre-literature"],
-    topic: ["ee-society-hierarchy", "ee-leisure", "ee-theatre-literature"],
+    teaching: ["ee-society-hierarchy", "ee-leisure", "ee-theatre-literature", "ee-poverty-causes"],
+    topic: ["ee-society-hierarchy", "ee-leisure", "ee-theatre-literature", "ee-poverty-causes"],
   },
 });

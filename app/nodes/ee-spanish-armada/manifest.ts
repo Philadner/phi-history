@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How the Spanish Armada tried and failed to invade England.",
   links: {
     chronological: ["ee-armada-defeat-reasons"],
-    teaching: ["ee-armada-defeat-reasons", "ee-road-to-war-spain", "ee-raid-of-cadiz"],
-    topic: ["ee-armada-defeat-reasons", "ee-road-to-war-spain", "ee-raid-of-cadiz"],
+    teaching: ["ee-armada-defeat-reasons", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
+    topic: ["ee-armada-defeat-reasons", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-dudley-netherlands"],
   },
 });

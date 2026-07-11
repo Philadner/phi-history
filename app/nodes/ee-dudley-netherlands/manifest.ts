@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "Why Robert Dudley failed to succeed in the Netherlands.",
   links: {
-    chronological: ["ee-spanish-armada"],
-    teaching: ["ee-netherlands", "ee-road-to-war-spain", "ee-spanish-armada"],
-    topic: ["ee-netherlands", "ee-road-to-war-spain", "ee-spanish-armada"],
+    chronological: ["ee-raid-of-cadiz"],
+    teaching: ["ee-netherlands", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-spanish-armada", "ee-drake-spain"],
+    topic: ["ee-netherlands", "ee-road-to-war-spain", "ee-raid-of-cadiz", "ee-spanish-armada"],
   },
 });

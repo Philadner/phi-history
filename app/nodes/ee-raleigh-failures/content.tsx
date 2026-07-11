@@ -20,17 +20,24 @@ export default function NodeContent() {
       />
 
       <div className="content-card">
-        <p className="gold-heading">Why the colonies struggled</p>
-        <p>Ships were damaged, supplies were limited, and the colonists were left in a difficult position.</p>
-        <p>Native Americans were angry about land use and disease.</p>
-        <p>The English also struggled to keep contact with the colony.</p>
+        <p className="gold-heading">Weak planning and supply problems</p>
+        <p>Raleigh needed a lot of money, people willing to leave England, and regular supplies if the colonies were to survive.</p>
+        <p>Instead, damaged ships, storms, and limited food and seed crops left the colonists in a weak position from the start.</p>
+        <p>That made it hard to build a stable settlement or keep people alive through bad conditions.</p>
       </div>
 
       <div className="content-card">
-        <p className="gold-heading">Why Raleigh did not win</p>
-        <p>Raleigh&apos;s plans needed a lot of money and support, but England faced other priorities.</p>
-        <p>By the time White returned, the settlers had vanished and the colony had failed.</p>
-        <p>These failures show how difficult colonisation could be.</p>
+        <p className="gold-heading">Conflict and bad timing</p>
+        <p>Relations with Native Americans were poor because the English used up land and resources, and disease also caused tension.</p>
+        <p>Then the Spanish Armada crisis pulled ships and attention back to England, so John White could not return quickly with support.</p>
+        <p>Colonisation was therefore not just about courage; it depended on timing, backing, and survival skills.</p>
+      </div>
+
+      <div className="content-card">
+        <p className="gold-heading">Why the failure mattered</p>
+        <p>The failure of Roanoke showed that English overseas expansion was much harder than simply claiming land on a map.</p>
+        <p>Raleigh&apos;s plans exposed the limits of English money, transport, and control in North America.</p>
+        <p>That is why his voyages are remembered as important attempts, but not successful colonies.</p>
       </div>
 
       <NodeRevisionPrompt>

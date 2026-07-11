@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabethan government worked through the court, Privy Council, Parliament, and local officials.",
   links: {
     chronological: ["ee-society-hierarchy"],
-    teaching: ["ee-key-people", "ee-society-hierarchy", "ee-problems-1558"],
-    topic: ["ee-key-people", "ee-society-hierarchy", "ee-problems-1558"],
+    teaching: ["ee-key-people", "ee-society-hierarchy", "ee-problems-1558", "ee-religious-settlement", "cp-early-modern-heresy-treason"],
+    topic: ["ee-key-people", "ee-society-hierarchy", "ee-problems-1558", "ee-religious-settlement"],
   },
 });

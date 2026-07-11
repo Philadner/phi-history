@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why Catholic nobles in the north revolted against Elizabeth in 1569.",
   links: {
     chronological: ["ee-northern-earls-significance"],
-    teaching: ["ee-northern-earls-significance", "ee-catholic-challenge", "ee-mary-queen-scots-threat", "cp-early-modern-heresy-treason", "cp-gunpowder-plot"],
-    topic: ["ee-northern-earls-significance", "ee-catholic-challenge", "ee-mary-queen-scots-threat"],
+    teaching: ["ee-northern-earls-significance", "ee-catholic-challenge", "ee-mary-queen-scots-threat", "ee-ridolfi-plot", "cp-gunpowder-plot"],
+    topic: ["ee-northern-earls-significance", "ee-catholic-challenge", "ee-mary-queen-scots-threat", "ee-ridolfi-plot"],
   },
 });

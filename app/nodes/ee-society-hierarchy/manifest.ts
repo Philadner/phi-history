@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabethan society was organised by rank, wealth, and duty.",
   links: {
     chronological: ["ee-problems-1558"],
-    teaching: ["ee-government", "ee-education", "ee-leisure"],
-    topic: ["ee-government", "ee-education", "ee-leisure"],
+    teaching: ["ee-government", "ee-education", "ee-poverty-causes", "ee-deserving-idle-poor", "ee-poor-laws"],
+    topic: ["ee-government", "ee-education", "ee-poverty-causes", "ee-poor-laws"],
   },
 });

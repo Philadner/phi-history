@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why poverty grew in Elizabethan England.",
   links: {
     chronological: ["ee-deserving-idle-poor"],
-    teaching: ["ee-deserving-idle-poor", "ee-poor-laws", "ee-society-hierarchy", "cp-early-modern-vagabonds", "cp-later-vagrancy", "cp-whitechapel-workhouse"],
+    teaching: ["ee-deserving-idle-poor", "ee-poor-laws", "ee-society-hierarchy", "cp-early-modern-vagabonds", "cp-later-vagrancy", "cp-whitechapel-workhouse", "cp-early-modern-law-enforcement"],
     topic: ["ee-deserving-idle-poor", "ee-poor-laws", "ee-society-hierarchy"],
   },
 });

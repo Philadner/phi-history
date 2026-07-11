@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why Mary, Queen of Scots was executed and why many people argued about the decision.",
   links: {
     chronological: ["ee-drake-spain"],
-    teaching: ["ee-babington-plot", "ee-road-to-war-spain", "ee-spanish-armada", "cp-early-modern-heresy-treason", "cp-early-modern-bloody-code"],
-    topic: ["ee-babington-plot", "ee-road-to-war-spain", "ee-spanish-armada"],
+    teaching: ["ee-babington-plot", "ee-road-to-war-spain", "ee-spanish-armada", "cp-early-modern-heresy-treason", "cp-gunpowder-plot"],
+    topic: ["ee-babington-plot", "ee-road-to-war-spain", "ee-spanish-armada", "ee-mary-queen-scots-threat"],
   },
 });

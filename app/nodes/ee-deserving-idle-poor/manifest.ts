@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabethans divided the poor into deserving and idle groups.",
   links: {
     chronological: ["ee-poor-laws"],
-    teaching: ["ee-poverty-causes", "ee-poor-laws", "ee-society-hierarchy", "cp-early-modern-vagabonds", "cp-later-vagrancy"],
+    teaching: ["ee-poverty-causes", "ee-poor-laws", "ee-society-hierarchy", "cp-early-modern-vagabonds", "cp-later-vagrancy", "cp-whitechapel-workhouse", "cp-early-modern-prisons-bridewell"],
     topic: ["ee-poverty-causes", "ee-poor-laws", "ee-society-hierarchy"],
   },
 });

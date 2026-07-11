@@ -202,3 +202,5 @@ await writeFile(
     `${flashcardImports}\n\n` +
     `export const flashcardSeeds: FlashcardSeed[] = [\n${flashcardExports}\n];\n`,
 );
+
+await import("./generate-map-layouts.mjs");

@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Key people who shaped Elizabethan England, including Elizabeth, Cecil, Drake, Dudley, Philip II, and Mary.",
   links: {
     chronological: ["ee-government"],
-    teaching: ["ee-elizabeth-overview", "ee-mary-queen-scots-threat", "ee-government"],
-    topic: ["ee-elizabeth-overview", "ee-mary-queen-scots-threat", "ee-government"],
+    teaching: ["ee-elizabeth-overview", "ee-government", "ee-elizabeth-strengths", "ee-mary-queen-scots-threat", "ee-drake-significance"],
+    topic: ["ee-government", "ee-elizabeth-strengths", "ee-mary-queen-scots-threat", "ee-drake-significance"],
   },
 });

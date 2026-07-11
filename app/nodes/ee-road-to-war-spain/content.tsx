@@ -5,7 +5,7 @@ import {
 
 export const nodePage = {
   title: "Elizabethan England: Road to War with Spain",
-  hook: "War grew out of religion, politics, the Netherlands and repeated tension-building actions.",
+  hook: "War grew out of religion, politics, the Netherlands and repeated tension-building actions from both countries.",
 };
 
 export default function NodeContent() {
@@ -13,24 +13,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Drake, the Netherlands and Mary, Queen of Scots all increased tension.",
-          "Philip II wanted to defend Catholic interests and protect Spanish power.",
-          "Elizabeth feared a Spanish attack and supported the Dutch rebels to weaken Spain.",
+          "Drake, the Netherlands and Mary, Queen of Scots all increased tension with Spain.",
+          "Philip II wanted to defend Catholic interests and protect Spanish power and trade.",
+          "Elizabeth feared a Spanish attack, but she also kept provoking Spain by helping its enemies.",
         ]}
       />
 
       <div className="content-card">
         <p className="gold-heading">How war built up</p>
-        <p>Religion made conflict sharper because Spain was Catholic and England was Protestant.</p>
-        <p>Mary, Queen of Scots also made Elizabeth fear that Spain could help a rival claimant.</p>
-        <p>Both sides kept taking actions that made peace harder.</p>
+        <p>Religion mattered because Philip II was a Catholic ruler who disliked the Protestant Religious Settlement, while Elizabeth increasingly punished English Catholics after 1570.</p>
+        <p>Mary, Queen of Scots made the situation worse because Spanish support for her could have put a Catholic rival on Elizabeth&apos;s throne.</p>
+        <p>Drake&apos;s privateering and the Dutch revolt added an economic and military clash on top of the religious one.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Why it became war</p>
-        <p>Elizabeth finally signed the Treaty of Nonsuch in 1585.</p>
-        <p>That meant English troops would help the Dutch against Spain.</p>
-        <p>By then the road to war was already well advanced.</p>
+        <p>The Treaty of Nonsuch in 1585 was the clearest turning point because Elizabeth openly backed the Dutch with troops instead of just quietly helping them.</p>
+        <p>Philip II ruled Spain, the Netherlands and much of the Americas, so he saw English interference as a challenge to his whole imperial system.</p>
+        <p>By the time war came, the real story was cumulative tension: plots, raids, religion and the Netherlands all pulled the two countries apart at once.</p>
       </div>
 
       <NodeRevisionPrompt>

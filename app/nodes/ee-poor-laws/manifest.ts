@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "The laws that tried to manage poverty and vagabonds in Elizabethan England.",
   links: {
     chronological: ["ee-exploration-motives"],
-    teaching: ["ee-poverty-causes", "ee-deserving-idle-poor", "ee-government", "cp-early-modern-vagabonds", "cp-later-vagrancy", "cp-whitechapel-workhouse"],
-    topic: ["ee-poverty-causes", "ee-deserving-idle-poor", "ee-government"],
+    teaching: ["ee-poverty-causes", "ee-deserving-idle-poor", "ee-government", "cp-early-modern-vagabonds", "cp-later-vagrancy", "cp-whitechapel-workhouse", "cp-early-modern-prisons-bridewell"],
+    topic: ["ee-poverty-causes", "ee-deserving-idle-poor", "ee-government", "ee-society-hierarchy"],
   },
 });

@@ -5,7 +5,7 @@ import {
 
 export const nodePage = {
   title: "Elizabethan England: Poor Laws",
-  hook: "Elizabethan governments tried to deal with poverty using a series of new laws.",
+  hook: "Elizabethan governments tried to deal with poverty using a mix of local relief and harsh punishment.",
 };
 
 export default function NodeContent() {
@@ -20,17 +20,24 @@ export default function NodeContent() {
       />
 
       <div className="content-card">
-        <p className="gold-heading">What the laws did</p>
-        <p>In 1563, people who refused to pay the poor rates could be imprisoned.</p>
-        <p>In 1572, vagabonds could be whipped, have a hole drilled through each ear, or even face death if they kept begging.</p>
-        <p>In 1576, the idle poor could be given materials to sell or sent to a house of correction.</p>
+        <p className="gold-heading">Early poor laws</p>
+        <p>In 1563, the Statute of Artificers said people who refused to pay the poor rates could be imprisoned.</p>
+        <p>In 1572, the Vagabonds Act allowed harsh punishments such as whipping, ear-boring, and even the death penalty for repeated begging.</p>
+        <p>In 1576, the Poor Relief Act said the idle poor could be given materials to sell, like wool, or sent to a house of correction.</p>
       </div>
 
       <div className="content-card">
-        <p className="gold-heading">Why they mattered</p>
-        <p>The laws show that the government took poverty more seriously than before.</p>
-        <p>They also show that Elizabethans wanted both help and punishment.</p>
-        <p>Even so, poverty remained a major problem.</p>
+        <p className="gold-heading">How they worked</p>
+        <p>Local officials, such as Justices of the Peace, collected poor relief and shared it among the deserving poor.</p>
+        <p>The 1572 law also set up a national poor rate, showing that poverty was becoming a wider national issue rather than just a local one.</p>
+        <p>The system mixed charity with control, because helping the poor was always tied to punishing those seen as idle.</p>
+      </div>
+
+      <div className="content-card">
+        <p className="gold-heading">Why the laws mattered</p>
+        <p>The laws show that Elizabethan governments took poverty more seriously than before.</p>
+        <p>Even when records suggest that many vagabonds were not whipped, the laws still made it clear that the upper classes had a responsibility to deal with unemployment.</p>
+        <p>Poverty remained a major problem, but the response became more organised and more forceful.</p>
       </div>
 
       <NodeRevisionPrompt>

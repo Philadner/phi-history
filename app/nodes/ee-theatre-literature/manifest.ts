@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How theatre and literature became more popular in Elizabethan England.",
   links: {
     chronological: ["ee-poverty-causes"],
-    teaching: ["ee-leisure", "ee-education", "ee-exploration-motives"],
-    topic: ["ee-leisure", "ee-education", "ee-exploration-motives"],
+    teaching: ["ee-leisure", "ee-education", "ee-poverty-causes", "ee-society-hierarchy"],
+    topic: ["ee-leisure", "ee-education", "ee-poverty-causes", "ee-society-hierarchy"],
   },
 });

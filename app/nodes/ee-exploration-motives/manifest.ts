@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why Elizabethans explored overseas.",
   links: {
     chronological: ["ee-exploration-technology"],
-    teaching: ["ee-exploration-technology", "ee-drake-circumnavigation", "ee-raleigh-roanoke", "cp-early-modern-smuggling", "cp-industrial-smuggling"],
-    topic: ["ee-exploration-technology", "ee-drake-circumnavigation", "ee-raleigh-roanoke"],
+    teaching: ["ee-exploration-technology", "ee-drake-circumnavigation", "ee-raleigh-roanoke", "ee-drake-spain", "cp-early-modern-smuggling"],
+    topic: ["ee-exploration-technology", "ee-drake-circumnavigation", "ee-raleigh-roanoke", "ee-drake-spain"],
   },
 });

@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "How Drake attacked Cadiz and damaged Spanish plans for the Armada.",
   links: {
-    chronological: ["ee-dudley-netherlands"],
-    teaching: ["ee-road-to-war-spain", "ee-spanish-armada", "ee-drake-spain"],
-    topic: ["ee-road-to-war-spain", "ee-spanish-armada", "ee-drake-spain"],
+    chronological: ["ee-spanish-armada"],
+    teaching: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada", "ee-drake-spain"],
+    topic: ["ee-road-to-war-spain", "ee-dudley-netherlands", "ee-spanish-armada", "ee-drake-spain"],
   },
 });

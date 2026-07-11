@@ -10,24 +10,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "The court was where Elizabeth lived with nobles who advised her and showed her power.",
-          "The Privy Council met regularly to advise her, while Parliament passed laws when she called it.",
-          "Lords Lieutenant and JPs helped carry out her orders across England.",
+          "The court was where Elizabeth lived with nobles who advised her and displayed royal power.",
+          "The Privy Council met regularly to advise her, while Parliament only met when she called it.",
+          "Lords Lieutenant and JPs linked the queen to local government across England.",
         ]}
       />
 
       <div className="content-card">
         <p className="gold-heading">Central government</p>
-        <p>The Privy Council had 19 members and met three times a week with the queen.</p>
-        <p>Parliament was much less powerful and only met when Elizabeth instructed it to.</p>
-        <p>These institutions helped Elizabeth keep control without relying on a large modern state.</p>
+        <p>The Privy Council had 19 members and met about three times a week with the queen.</p>
+        <p>Parliament was much less powerful than it is today and was summoned only when Elizabeth needed money, advice, or laws.</p>
+        <p>This meant government was small and personal, with the queen at the centre of every major decision.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Local control</p>
-        <p>Lords Lieutenant trained local militias and helped control each county.</p>
-        <p>Justices of the Peace kept order, held local court hearings, and made sure laws were followed.</p>
-        <p>Government worked by linking the queen to local communities through loyal officials.</p>
+        <p>Lords Lieutenant were chosen to keep order in each county and train the local militia.</p>
+        <p>Justices of the Peace were important local gentlemen who kept order, heard minor cases, and made sure laws were carried out.</p>
+        <p>Elizabeth depended on loyal local elites, not a large professional bureaucracy, to make rule work on the ground.</p>
       </div>
 
       <NodeRevisionPrompt>

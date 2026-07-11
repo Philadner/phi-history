@@ -5,7 +5,7 @@ import {
 
 export const nodePage = {
   title: "Elizabethan England: Education",
-  hook: "Education prepared people for life, but only a small minority of children could go to school.",
+  hook: "Education was practical, religious, and sharply divided by class and gender.",
 };
 
 export default function NodeContent() {
@@ -13,24 +13,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Education focused on practical skills and basic reading, often so people could read the Bible.",
-          "Only a small number of boys went to school, and very few girls were educated.",
-          "Grammar schools and petty schools gave boys more chance than girls or the poorest children.",
+          "Education was meant to prepare people for life, especially through practical skills and Bible reading.",
+          "Boys had far more opportunities than girls, and richer families had the best access to schooling.",
+          "Grammar schools, petty schools, and dame schools reflected strong class and gender differences.",
         ]}
       />
 
       <div className="content-card">
-        <p className="gold-heading">Boys and nobles</p>
-        <p>Noble children were taught subjects such as history, languages, philosophy, and government.</p>
-        <p>Noble girls also learned music, dancing, and horse-riding.</p>
-        <p>Most boys from poorer families did not get the chance to study this way.</p>
+        <p className="gold-heading">Why education mattered</p>
+        <p>Humanists believed education should stop people becoming superstitious and help them reach their potential.</p>
+        <p>Children were expected to learn useful skills, and reading often mattered because many people wanted to read the Bible.</p>
+        <p>Elite families also treated education as a way to prepare children for government, church, and court life.</p>
       </div>
 
       <div className="content-card">
-        <p className="gold-heading">Schools for boys and girls</p>
-        <p>Grammar schools were private schools for boys from well off families, although a few poor boys could attend for free.</p>
-        <p>Petty schools gave poorer boys a basic education, often in a teacher&apos;s home.</p>
-        <p>Girls who went to school usually attended dame schools and learned skills for home life.</p>
+        <p className="gold-heading">Different experiences</p>
+        <p>Noble boys and girls were usually taught at home, but they learned different things: boys were trained in politics, languages, and leadership, while girls were taught music, dancing, and horse-riding.</p>
+        <p>Grammar schools were private schools for boys from well off families, with fees often linked to family wealth. A few promising poor boys could sometimes attend for free.</p>
+        <p>Petty schools gave boys a basic start, and dame schools usually taught girls domestic skills such as sewing, baking, and simple medical care.</p>
       </div>
 
       <NodeRevisionPrompt>

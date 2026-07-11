@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Catholics, the Pope, and Catholic nobles challenged the Elizabethan settlement.",
   links: {
     chronological: ["ee-mary-queen-scots-threat"],
-    teaching: ["ee-catholics-protestants", "ee-mary-queen-scots-threat", "ee-northern-earls-revolt", "cp-early-modern-heresy-treason", "cp-gunpowder-plot", "cp-tudor-religious-rollercoaster"],
-    topic: ["ee-catholics-protestants", "ee-mary-queen-scots-threat", "ee-northern-earls-revolt"],
+    teaching: ["ee-catholics-protestants", "ee-mary-queen-scots-threat", "ee-northern-earls-revolt", "ee-ridolfi-plot", "cp-early-modern-heresy-treason"],
+    topic: ["ee-catholics-protestants", "ee-mary-queen-scots-threat", "ee-northern-earls-revolt", "ee-ridolfi-plot"],
   },
 });

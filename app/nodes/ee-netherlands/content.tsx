@@ -5,7 +5,7 @@ import {
 
 export const nodePage = {
   title: "Elizabethan England: The Netherlands",
-  hook: "The Netherlands became a flashpoint because Protestants rebelled against Spain and Elizabeth stepped in.",
+  hook: "The Netherlands became a flashpoint because Protestant revolt, Spanish power and Elizabeth's intervention kept pushing the countries closer to war.",
 };
 
 export default function NodeContent() {
@@ -13,24 +13,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Spanish rule in the Netherlands angered many Protestants.",
-          "Elizabeth sent troops and allowed Dutch rebels to use English ports.",
-          "War grew because Spain and England kept interfering in the region.",
+          "Spanish rule in the Netherlands angered many Protestants and threatened Philip II's control.",
+          "Elizabeth sent troops in 1572 and allowed Dutch rebels to use English ports.",
+          "The crisis escalated through the Spanish Fury, the death of William of Orange and the Treaty of Nonsuch.",
         ]}
       />
 
       <div className="content-card">
-        <p className="gold-heading">Why it was important</p>
-        <p>Elizabeth wanted Spain busy in the Netherlands instead of attacking England.</p>
-        <p>The Spanish Fury and the death of William of Orange made the conflict worse.</p>
-        <p>By 1585 Elizabeth had moved from support into open war.</p>
+        <p className="gold-heading">Why it mattered</p>
+        <p>Spain wanted the Netherlands because they were rich, strategic and important to Philip II&apos;s huge empire.</p>
+        <p>Many Dutch Protestants rebelled, and Elizabeth chose to help them in 1572 because it kept Spain busy and protected England from direct attack.</p>
+        <p>The Spanish Fury of 1576, when unpaid Spanish soldiers mutinied in Antwerp, made the conflict look even more out of control.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">What changed</p>
-        <p>Spain wanted to keep control of the region and protect its empire.</p>
-        <p>The Treaty of Nonsuch brought England into the war against Spain.</p>
-        <p>The Netherlands then became linked to the road to war with Spain.</p>
+        <p>The Pacification of Ghent in 1576 showed that Catholics and Protestants in the Netherlands wanted Spanish troops out and religious violence to stop, but Philip II would not accept that settlement.</p>
+        <p>When William of Orange was killed in 1584, the Dutch lost their leading rebel, and Elizabeth feared Spain would be free to build a huge army near England.</p>
+        <p>That is why the Treaty of Nonsuch in 1585 mattered: England had moved from indirect support to open war against Spain.</p>
       </div>
 
       <NodeRevisionPrompt>

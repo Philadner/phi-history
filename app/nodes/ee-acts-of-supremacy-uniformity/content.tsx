@@ -18,16 +18,16 @@ export default function NodeContent() {
 
       <div className="content-card">
         <p className="gold-heading">Act of Supremacy</p>
-        <p>Elizabeth was the head of the Church in England, not the Pope.</p>
-        <p>Clergy and royal officials had to swear loyalty to her.</p>
-        <p>This linked religious obedience with loyalty to the monarchy.</p>
+        <p>Elizabeth was the head of the Church in England, not the Pope, so religious authority moved back to the crown.</p>
+        <p>Clergy and royal officials had to swear loyalty to her, which linked religious obedience with loyalty to the monarchy.</p>
+        <p>This mattered because it made disobedience in religion look like disobedience to the queen herself.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Act of Uniformity and Royal Injunctions</p>
-        <p>Everyone had to use the new English prayer book and attend church regularly.</p>
-        <p>Churches could still have some decoration, and priests were told what they could wear and say.</p>
-        <p>These rules were meant to push the same religion across the whole country.</p>
+        <p>Everyone had to use the new English prayer book and attend church regularly on Sundays and holy days.</p>
+        <p>Churches could still have some decoration, and priests were told what they could wear and say, but the rules pushed worship in a Protestant direction.</p>
+        <p>Royal Injunctions added detail by controlling preaching and church behaviour, so the settlement could be enforced in parish life.</p>
       </div>
 
       <NodeRevisionPrompt>

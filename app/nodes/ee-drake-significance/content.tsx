@@ -20,17 +20,24 @@ export default function NodeContent() {
       />
 
       <div className="content-card">
-        <p className="gold-heading">Why he mattered</p>
-        <p>Drake&apos;s voyage was not just travel, it was also a political and economic victory.</p>
-        <p>He showed that England could threaten Spanish power at sea.</p>
-        <p>His success encouraged more interest in exploration.</p>
+        <p className="gold-heading">A national hero</p>
+        <p>Drake became the first Englishman to circumnavigate the globe successfully, which made him a huge source of national pride.</p>
+        <p>Elizabeth knighted him in 1581, turning a privateer into a symbol of royal success.</p>
+        <p>That mattered because English overseas ventures still needed public support as well as money.</p>
       </div>
 
       <div className="content-card">
-        <p className="gold-heading">Big impact</p>
-        <p>Drake&apos;s fame grew because he brought back treasure and made England look powerful.</p>
-        <p>His success linked exploration with national pride.</p>
-        <p>That is why he is remembered as one of Elizabeth&apos;s most important explorers.</p>
+        <p className="gold-heading">Money, power, and fear for Spain</p>
+        <p>Drake&apos;s voyage brought back treasure and showed that English privateering could pay off.</p>
+        <p>It also proved that English sailors could threaten Spanish power far beyond the Channel.</p>
+        <p>In that sense, exploration became a way of fighting Spain without sending a huge army.</p>
+      </div>
+
+      <div className="content-card">
+        <p className="gold-heading">Why historians remember him</p>
+        <p>Drake inspired later explorers because he combined daring, profit, and propaganda in one voyage.</p>
+        <p>His success linked exploration with national pride, religious rivalry, and sea power.</p>
+        <p>He remains one of the clearest examples of how Elizabethan exploration was about more than discovery.</p>
       </div>
 
       <NodeRevisionPrompt>

@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Francis Drake increased tension between England and Spain.",
   links: {
     chronological: ["ee-netherlands"],
-    teaching: ["ee-road-to-war-spain", "ee-drake-circumnavigation", "ee-raid-of-cadiz", "cp-early-modern-smuggling", "cp-industrial-smuggling"],
-    topic: ["ee-road-to-war-spain", "ee-drake-circumnavigation", "ee-raid-of-cadiz"],
+    teaching: ["ee-road-to-war-spain", "ee-drake-circumnavigation", "ee-raid-of-cadiz", "cp-early-modern-smuggling"],
+    topic: ["ee-road-to-war-spain", "ee-drake-circumnavigation", "ee-raid-of-cadiz", "ee-netherlands"],
   },
 });

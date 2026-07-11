@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Elizabeth created a new church settlement in 1559.",
   links: {
     chronological: ["ee-acts-of-supremacy-uniformity"],
-    teaching: ["ee-acts-of-supremacy-uniformity", "ee-support-for-settlement", "ee-middle-way", "cp-elizabeth-religious-settlement", "cp-tudor-religious-rollercoaster", "cp-early-modern-heresy-treason"],
-    topic: ["ee-acts-of-supremacy-uniformity", "ee-support-for-settlement", "ee-middle-way"],
+    teaching: ["ee-acts-of-supremacy-uniformity", "ee-middle-way", "ee-support-for-settlement", "ee-catholic-challenge", "cp-elizabeth-religious-settlement"],
+    topic: ["ee-acts-of-supremacy-uniformity", "ee-middle-way", "ee-support-for-settlement", "ee-catholics-protestants"],
   },
 });

@@ -10,22 +10,24 @@ export default function NodeContent() {
     <>
       <NodeKeyPoints
         points={[
-          "Elizabeth was seen by some as illegitimate because the divorce from Catherine of Aragon was disputed.",
-          "Many people doubted whether a woman could rule alone, and some wanted her to marry.",
+          "Elizabeth was seen by some as illegitimate because the marriage and divorce politics around Anne Boleyn and Catherine of Aragon were disputed.",
+          "Many people doubted whether a woman could rule alone, and some expected her to marry quickly.",
           "England also had debt, religious division, and threats from France, Scotland, Spain, and Mary Queen of Scots.",
         ]}
       />
 
       <div className="content-card">
         <p className="gold-heading">Legitimacy and gender</p>
-        <p>Some Catholics rejected Elizabeth because they did not accept the divorce from Catherine of Aragon.</p>
-        <p>People also thought women were not fit to rule, so Elizabeth had to prove herself quickly.</p>
+        <p>Some Catholics rejected Elizabeth because they did not accept Henry VIII&apos;s marriage to Anne Boleyn and the break with Catherine of Aragon.</p>
+        <p>Many people thought women were not suited to rule alone, so Elizabeth had to prove her authority from the start.</p>
+        <p>She also faced pressure to marry, because a husband might provide an heir but could also take power away from her.</p>
       </div>
 
       <div className="content-card">
         <p className="gold-heading">Money, religion, and foreign threats</p>
-        <p>The Crown was in heavy debt and taxes were unpopular.</p>
-        <p>Elizabeth was Protestant, but many people in England were Catholic and some powerful Catholic countries were hostile.</p>
+        <p>The Crown was in heavy debt after years of expensive war, and taxes were unpopular.</p>
+        <p>Elizabeth was Protestant, but many people in England were still Catholic, and powerful Catholic countries such as Spain and France could threaten her.</p>
+        <p>Mary Queen of Scots was another danger because some Catholics saw her as a better claim to the throne.</p>
       </div>
 
       <NodeRevisionPrompt>

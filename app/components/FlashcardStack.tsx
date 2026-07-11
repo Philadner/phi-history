@@ -39,6 +39,7 @@ export function FlashcardStack({
 
   const activeIndex = Math.min(index, Math.max(0, cards.length - 1));
   const activeCard = cards[activeIndex] ?? null;
+  const activeNodeId = activeCard?.nodeId ?? null;
   const knownCount = useMemo(
     () => cards.filter((card) => statusById[card.id] === "known").length,
     [cards, statusById],
@@ -49,10 +50,10 @@ export function FlashcardStack({
   );
 
   useEffect(() => {
-    if (activeCard) {
-      onFocusNode?.(activeCard.nodeId);
+    if (activeNodeId) {
+      onFocusNode?.(activeNodeId);
     }
-  }, [activeCard, onFocusNode]);
+  }, [activeNodeId, onFocusNode]);
 
   const moveNext = () => {
     setIndex((currentIndex) => Math.min(currentIndex + 1, cards.length));

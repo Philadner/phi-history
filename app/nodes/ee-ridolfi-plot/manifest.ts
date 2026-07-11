@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "How Ridolfi tried to build support for a Catholic invasion of England.",
   links: {
     chronological: ["ee-throckmorton-plot"],
-    teaching: ["ee-northern-earls-significance", "ee-throckmorton-plot", "ee-mary-queen-scots-threat", "cp-gunpowder-plot", "cp-early-modern-heresy-treason"],
-    topic: ["ee-northern-earls-significance", "ee-throckmorton-plot", "ee-mary-queen-scots-threat"],
+    teaching: ["ee-northern-earls-significance", "ee-throckmorton-plot", "ee-mary-queen-scots-threat", "ee-catholic-challenge", "cp-gunpowder-plot"],
+    topic: ["ee-northern-earls-significance", "ee-throckmorton-plot", "ee-mary-queen-scots-threat", "ee-catholic-challenge"],
   },
 });

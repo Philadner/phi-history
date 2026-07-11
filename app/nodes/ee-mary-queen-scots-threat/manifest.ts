@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "Why Mary Queen of Scots was such a serious threat to Elizabeth.",
   links: {
-    chronological: ["ee-middle-way"],
-    teaching: ["ee-catholic-challenge", "ee-babington-plot", "ee-mary-execution", "cp-early-modern-heresy-treason", "cp-gunpowder-plot"],
-    topic: ["ee-catholic-challenge", "ee-babington-plot", "ee-mary-execution"],
+    chronological: ["ee-northern-earls-revolt"],
+    teaching: ["ee-catholic-challenge", "ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-babington-plot", "cp-early-modern-heresy-treason"],
+    topic: ["ee-catholic-challenge", "ee-northern-earls-revolt", "ee-ridolfi-plot", "ee-babington-plot"],
   },
 });

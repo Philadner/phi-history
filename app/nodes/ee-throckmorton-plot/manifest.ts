@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "A Catholic plot for rebellion in England backed by French and Spanish support.",
   links: {
     chronological: ["ee-babington-plot"],
-    teaching: ["ee-ridolfi-plot", "ee-babington-plot", "ee-mary-queen-scots-threat", "cp-gunpowder-plot", "cp-early-modern-heresy-treason"],
-    topic: ["ee-ridolfi-plot", "ee-babington-plot", "ee-mary-queen-scots-threat"],
+    teaching: ["ee-ridolfi-plot", "ee-babington-plot", "ee-mary-queen-scots-threat", "ee-catholic-challenge", "cp-early-modern-heresy-treason"],
+    topic: ["ee-ridolfi-plot", "ee-babington-plot", "ee-mary-queen-scots-threat", "ee-catholic-challenge"],
   },
 });

@@ -9,7 +9,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { HistoryMindMap } from "@/app/components/HistoryMindMap";
+import {
+  HistoryMindMap,
+  type GraphicsQuality,
+  type SimulationQuality,
+} from "@/app/components/HistoryMindMap";
 import { NodeArticle } from "@/app/components/NodePage";
 import {
   nodeContentLoaders,
@@ -17,7 +21,7 @@ import {
 } from "@/app/data/generated-node-content-registry";
 import { FlashcardStack } from "@/app/components/FlashcardStack";
 import { ImageLightbox } from "@/app/components/ImageLightbox";
-import { historyNodes, type LinkMode, nodeById, topicById } from "@/app/data/history-map";
+import { type LinkMode, nodeById, topicById } from "@/app/data/history-map";
 import {
   getFlashcardById,
   getFlashcardCount,
@@ -25,13 +29,13 @@ import {
   getFlashcardsByIds,
   getFlashcardsForNode,
   getFreshFlashcardIds,
-  getNodeFlashcardIds,
   type Flashcard,
   type FlashcardProgress,
   type FlashcardStatus,
 } from "@/app/data/flashcards";
 
 type HistoryWorkspaceProps = {
+  basePath?: string;
   initialNodeId?: string | null;
 };
 
@@ -46,9 +50,15 @@ const WORKSPACE_NAV_HEIGHT = 42;
 const MIN_ZOOM = 0.16;
 const MAX_ZOOM = 1.8;
 const FLASHCARD_STATUS_STORAGE_KEY = "phi-history-flashcard-status";
+const SIMULATION_QUALITY_STORAGE_KEY = "phi-history-simulation-quality";
+const GRAPHICS_QUALITY_STORAGE_KEY = "phi-history-graphics-quality";
+const LEGACY_PERFORMANCE_MODE_STORAGE_KEY = "phi-history-map-performance";
 const COLD_PILE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 const FRESH_PILE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_CARDS_PER_NODE_RUN = 2;
+const MOBILE_SPLIT_RATIO = 0.48;
+const MOBILE_CLOSE_THRESHOLD = 0.24;
+const MOBILE_FULL_THRESHOLD = 0.74;
 
 const modeLabels: Record<LinkMode, string> = {
   chronological: "Chronology",
@@ -224,10 +234,19 @@ function FlashcardPileList({
   );
 }
 
-export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps) {
+export function HistoryWorkspace({
+  basePath = "/",
+  initialNodeId = null,
+}: HistoryWorkspaceProps) {
   const workspaceRef = useRef<HTMLElement>(null);
   const splitAnimationRef = useRef<number | null>(null);
   const [mode, setMode] = useState<LinkMode>("topic");
+  const [simulationQuality, setSimulationQuality] =
+    useState<SimulationQuality>("fast");
+  const [graphicsQuality, setGraphicsQuality] =
+    useState<GraphicsQuality>("quality");
+  const [areSettingsLoaded, setAreSettingsLoaded] = useState(false);
+  const [openSettings, setOpenSettings] = useState(false);
   const [zoom, setZoom] = useState(0.82);
   const [selectedNodeId, setSelectedNodeId] = useState(() =>
     initialNodeId && nodeById.has(initialNodeId) ? initialNodeId : null,
@@ -249,10 +268,11 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     revise: "chronological",
     cold: "chronological",
   });
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
+  const [currentTime, setCurrentTime] = useState(0);
+  const [isFlashcardProgressLoaded, setIsFlashcardProgressLoaded] = useState(false);
   const [flashcardProgressById, setFlashcardProgressById] = useState<
     Record<string, FlashcardProgress | undefined>
-  >(getStoredFlashcardProgress);
+  >({});
   const [loadedContent, setLoadedContent] = useState<LoadedNodeContent | null>(
     null,
   );
@@ -260,6 +280,13 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     initialNodeId && nodeById.has(initialNodeId) ? 1 : 0,
   );
   const splitProgressRef = useRef(splitProgress);
+  const mobilePaneRatioRef = useRef(MOBILE_SPLIT_RATIO);
+  const mobileSheetDragRef = useRef<{
+    pointerId: number;
+    startRatio: number;
+    startY: number;
+  } | null>(null);
+  const [mobilePaneRatio, setMobilePaneRatio] = useState(MOBILE_SPLIT_RATIO);
   const [workspaceSize, setWorkspaceSize] = useState({
     width: 1280,
     height: 720,
@@ -317,7 +344,7 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     [flashcardProgressById],
   );
   const activeFlashcardContextNodeId =
-    selectedNodeId ?? flashcardFocusNodeId ?? paneNodeId ?? recentNodeId ?? null;
+    selectedNodeId ?? paneNodeId ?? recentNodeId ?? null;
   const freshCardIds = useMemo(() => {
     const freshBefore = currentTime - FRESH_PILE_AFTER_MS;
     const priorityMode = priorityModeByPile.fresh;
@@ -436,7 +463,7 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     Math.max(400, workspaceSize.width * 0.42),
   );
   const workspaceBodyHeight = Math.max(1, workspaceSize.height - WORKSPACE_NAV_HEIGHT);
-  const detailHeight = Math.max(280, workspaceBodyHeight * 0.48);
+  const detailHeight = Math.max(280, workspaceBodyHeight * mobilePaneRatio);
   const mapPaneStyle = isNarrow
     ? {
         height: `calc(100% - ${WORKSPACE_NAV_HEIGHT + detailHeight * splitProgress}px)`,
@@ -470,14 +497,17 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
 
   const focusFlashcardNode = useCallback((nodeId: string) => {
     setFlashcardFocusNodeId(nodeId);
-    setRecentNodeId(nodeId);
   }, []);
 
-  const changePilePriority = (event: React.MouseEvent, pile: FlashcardPile) => {
+  const changePilePriority = (event: React.MouseEvent) => {
     event.preventDefault();
-    setPriorityModeByPile((currentModes) => ({
-      ...currentModes,
-      [pile]: getPriorityModeNext(currentModes[pile]),
+    const nextPriority = getPriorityModeNext(
+      priorityModeByPile[openFlashcardPile ?? "fresh"],
+    );
+    setPriorityModeByPile(() => ({
+      fresh: nextPriority,
+      revise: nextPriority,
+      cold: nextPriority,
     }));
   };
 
@@ -515,6 +545,7 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
   }, []);
 
   const selectNode = (nodeId: string) => {
+    setOpenSettings(false);
     setOpenFlashcardPile(null);
     setOpenFlashcardListPanel(null);
     setFlashcardFocusNodeId(null);
@@ -524,18 +555,69 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
 
     const params = new URLSearchParams(window.location.search);
     params.set("node", nodeId);
-    window.history.pushState(null, "", `/?${params.toString()}`);
+    window.history.pushState(null, "", `${basePath}?${params.toString()}`);
   };
 
   const closeNode = () => {
+    setOpenSettings(false);
     setOpenFlashcardPile(null);
     setOpenFlashcardListPanel(null);
     setFlashcardFocusNodeId(null);
     setSelectedNodeId(null);
-    window.history.pushState(null, "", "/");
+    window.history.pushState(null, "", basePath);
+  };
+
+  const setMobileSheetRatio = (ratio: number) => {
+    const nextRatio = Math.min(1, Math.max(0.08, ratio));
+    mobilePaneRatioRef.current = nextRatio;
+    setMobilePaneRatio(nextRatio);
+  };
+
+  const handleMobileSheetPointerDown = (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    mobileSheetDragRef.current = {
+      pointerId: event.pointerId,
+      startRatio: mobilePaneRatioRef.current,
+      startY: event.clientY,
+    };
+    event.preventDefault();
+  };
+
+  const handleMobileSheetPointerMove = (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    const drag = mobileSheetDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaRatio = (drag.startY - event.clientY) / workspaceBodyHeight;
+    setMobileSheetRatio(drag.startRatio + deltaRatio);
+    event.preventDefault();
+  };
+
+  const handleMobileSheetPointerEnd = (
+    event: React.PointerEvent<HTMLButtonElement>,
+  ) => {
+    const drag = mobileSheetDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    mobileSheetDragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    const currentRatio = mobilePaneRatioRef.current;
+    if (currentRatio <= MOBILE_CLOSE_THRESHOLD) {
+      setMobileSheetRatio(MOBILE_SPLIT_RATIO);
+      closeNode();
+    } else if (currentRatio >= MOBILE_FULL_THRESHOLD) {
+      setMobileSheetRatio(1);
+    } else {
+      setMobileSheetRatio(MOBILE_SPLIT_RATIO);
+    }
   };
 
   const openPile = (pile: FlashcardPile) => {
+    setOpenSettings(false);
     setCurrentTime(Date.now());
 
     const firstCardId =
@@ -550,7 +632,17 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     setSelectedNodeId(null);
     setOpenFlashcardPile(pile);
     setFlashcardFocusNodeId(firstNodeId ?? null);
-    window.history.pushState(null, "", "/");
+    window.history.pushState(null, "", basePath);
+  };
+
+  const openPerformanceSettings = () => {
+    setPaneNodeId(null);
+    setSelectedNodeId(null);
+    setOpenFlashcardPile(null);
+    setOpenFlashcardListPanel(null);
+    setFlashcardFocusNodeId(null);
+    setOpenSettings(true);
+    window.history.pushState(null, "", basePath);
   };
 
   useEffect(() => {
@@ -561,6 +653,7 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
         setRecentNodeId(nextNodeId);
       }
       setOpenFlashcardPile(null);
+      setOpenSettings(false);
       setFlashcardFocusNodeId(null);
       setSelectedNodeId(nextNodeId);
     };
@@ -593,14 +686,86 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
   }, []);
 
   useEffect(() => {
-    if (selectedNodeId || openFlashcardPile) {
+    if (selectedNodeId || openFlashcardPile || openSettings) {
       animateSplit(1);
     } else {
       animateSplit(0);
     }
-  }, [animateSplit, openFlashcardPile, selectedNodeId]);
+  }, [animateSplit, openFlashcardPile, openSettings, selectedNodeId]);
 
   useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      try {
+        const storedSimulation = window.localStorage.getItem(
+          SIMULATION_QUALITY_STORAGE_KEY,
+        );
+        const storedGraphics = window.localStorage.getItem(
+          GRAPHICS_QUALITY_STORAGE_KEY,
+        );
+        const legacyMode = window.localStorage.getItem(
+          LEGACY_PERFORMANCE_MODE_STORAGE_KEY,
+        );
+
+        if (
+          storedSimulation === "potato" ||
+          storedSimulation === "fast" ||
+          storedSimulation === "quality"
+        ) {
+          setSimulationQuality(storedSimulation);
+        } else if (storedSimulation === "preset") {
+          setSimulationQuality("potato");
+        } else if (storedSimulation === "live") {
+          setSimulationQuality("quality");
+        } else if (legacyMode === "quality") {
+          setSimulationQuality("quality");
+        } else if (legacyMode === "fast") {
+          setSimulationQuality("potato");
+        }
+
+        if (storedGraphics === "performance" || storedGraphics === "quality") {
+          setGraphicsQuality(storedGraphics);
+        } else if (legacyMode === "quality") {
+          setGraphicsQuality("quality");
+        }
+      } catch {
+        // Fast simulation and quality graphics remain the defaults.
+      }
+      setAreSettingsLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (!areSettingsLoaded) {
+      return;
+    }
+    try {
+      window.localStorage.setItem(
+        SIMULATION_QUALITY_STORAGE_KEY,
+        simulationQuality,
+      );
+      window.localStorage.setItem(GRAPHICS_QUALITY_STORAGE_KEY, graphicsQuality);
+    } catch {
+      // The selected settings still work for this session if storage is unavailable.
+    }
+  }, [areSettingsLoaded, graphicsQuality, simulationQuality]);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setFlashcardProgressById(getStoredFlashcardProgress());
+      setCurrentTime(Date.now());
+      setIsFlashcardProgressLoaded(true);
+    }, 0);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useEffect(() => {
+    if (!isFlashcardProgressLoaded) {
+      return;
+    }
+
     try {
       window.localStorage.setItem(
         FLASHCARD_STATUS_STORAGE_KEY,
@@ -609,7 +774,7 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     } catch {
       // Flashcard progress is helpful state, but the UI should still work without storage.
     }
-  }, [flashcardProgressById]);
+  }, [flashcardProgressById, isFlashcardProgressLoaded]);
 
   useEffect(() => {
     if (!paneNodeId) {
@@ -652,7 +817,9 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
     <main
       ref={workspaceRef}
       className={`history-workspace ${
-        selectedNode || openFlashcardPile || splitProgress > 0 ? "has-detail-pane" : ""
+        selectedNode || openFlashcardPile || openSettings || splitProgress > 0
+          ? "has-detail-pane"
+          : ""
       }`}
       style={
         {
@@ -680,37 +847,52 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
           ))}
         </div>
 
-        <div className="zoom-controls" aria-label="Zoom controls">
+        <div className="workspace-actions">
+          <div className="zoom-controls" aria-label="Zoom controls">
+            <button
+              type="button"
+              onClick={() => setZoom((currentZoom) => clampZoom(currentZoom - 0.12))}
+              aria-label="Zoom out"
+            >
+              -
+            </button>
+            <span>{Math.round(zoom * 100)}%</span>
+            <button
+              type="button"
+              onClick={() => setZoom((currentZoom) => clampZoom(currentZoom + 0.12))}
+              aria-label="Zoom in"
+            >
+              +
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => setZoom((currentZoom) => clampZoom(currentZoom - 0.12))}
-            aria-label="Zoom out"
+            className={`settings-button ${openSettings ? "is-active" : ""}`}
+            onClick={openPerformanceSettings}
+            aria-label="Open settings"
+            title="Settings"
           >
-            -
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12.4" cy="12" r="2.45" />
+              <path d="m19.4 13.1 1.4 1.1-1.8 3.1-1.7-.7c-.5.4-1 .7-1.6.9l-.2 1.8H12l-.3-1.8c-.6-.2-1.1-.5-1.6-.9l-1.7.7-1.8-3.1 1.4-1.1a7 7 0 0 1 0-2.2L6.6 9.8l1.8-3.1 1.7.7c.5-.4 1-.7 1.6-.9l.3-1.8h3.5l.2 1.8c.6.2 1.1.5 1.6.9l1.7-.7 1.8 3.1-1.4 1.1a7 7 0 0 1 0 2.2Z" />
+            </svg>
           </button>
-          <span>{Math.round(zoom * 100)}%</span>
+
           <button
             type="button"
-            onClick={() => setZoom((currentZoom) => clampZoom(currentZoom + 0.12))}
-            aria-label="Zoom in"
+            className={[
+              "revise-pile-button",
+              openFlashcardPile ? "is-active" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            onClick={() => openPile("fresh")}
           >
-            +
+            Flashcard piles
+            <span>{freshCardIds.length + sortedReviseCardIds.length + coldCardIds.length}</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          className={[
-            "revise-pile-button",
-            openFlashcardPile ? "is-active" : "",
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          onClick={() => openPile("fresh")}
-        >
-          Flashcard piles
-          <span>{freshCardIds.length + sortedReviseCardIds.length + coldCardIds.length}</span>
-        </button>
       </nav>
 
       <section
@@ -721,9 +903,11 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
         <HistoryMindMap
           mode={mode}
           onNodeSelect={selectNode}
+          graphicsQuality={graphicsQuality}
           focusNodeId={selectedNodeId ?? flashcardFocusNodeId}
           selectedNodeId={selectedNodeId}
           setZoom={setZoom}
+          simulationQuality={simulationQuality}
           zoom={zoom}
         />
       </section>
@@ -733,7 +917,130 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
         aria-label="Selected node detail"
         style={detailPaneStyle}
       >
-        {openFlashcardPile ? (
+        {isNarrow && (openSettings || openFlashcardPile || selectedNode || splitProgress > 0) ? (
+          <button
+            type="button"
+            className="mobile-sheet-handle"
+            aria-label="Resize detail panel"
+            onPointerCancel={handleMobileSheetPointerEnd}
+            onPointerDown={handleMobileSheetPointerDown}
+            onPointerMove={handleMobileSheetPointerMove}
+            onPointerUp={handleMobileSheetPointerEnd}
+          >
+            <span />
+          </button>
+        ) : null}
+        {openSettings ? (
+          <div className="settings-pane">
+            <div className="pane-toolbar">
+              <button type="button" onClick={closeNode} aria-label="Close settings">
+                Close
+              </button>
+              <span>Map settings</span>
+            </div>
+
+            <section className="settings-section" aria-labelledby="performance-heading">
+              <p className="eyebrow">Rendering</p>
+              <h2 id="performance-heading">Map settings</h2>
+
+              <div className="settings-control">
+                <h3>Simulation quality</h3>
+                <div className="performance-options simulation-options" role="radiogroup" aria-label="Simulation quality">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={simulationQuality === "potato"}
+                    className={simulationQuality === "potato" ? "is-active" : ""}
+                    onClick={() => setSimulationQuality("potato")}
+                  >
+                    <span>Potato</span>
+                    <small>Instant</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={simulationQuality === "fast"}
+                    className={simulationQuality === "fast" ? "is-active" : ""}
+                    onClick={() => setSimulationQuality("fast")}
+                  >
+                    <span>Fast</span>
+                    <small>Bouncy</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={simulationQuality === "quality"}
+                    className={simulationQuality === "quality" ? "is-active" : ""}
+                    onClick={() => setSimulationQuality("quality")}
+                  >
+                    <span>Quality</span>
+                    <small>Live</small>
+                  </button>
+                </div>
+                <p className="performance-summary">
+                  {simulationQuality === "potato" ? (
+                    <>
+                      Uses preset node positions with no animations. For slow computers or{" "}
+                      <a
+                        href="https://www.apple.com/uk/safari/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        difficult browsers
+                      </a>
+                      .
+                    </>
+                  ) : simulationQuality === "fast" ? (
+                    "Uses preset node positions with a bouncy transition between layouts."
+                  ) : (
+                    <>
+                      Eye candy, runs the simulation on your computer, works best on{" "}
+                      <a
+                        href="https://www.firefox.com/en-GB/"
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Firefox
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="settings-control">
+                <h3>Graphics quality</h3>
+                <div className="performance-options" role="radiogroup" aria-label="Graphics quality">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={graphicsQuality === "performance"}
+                    className={graphicsQuality === "performance" ? "is-active" : ""}
+                    onClick={() => setGraphicsQuality("performance")}
+                  >
+                    <span>Performance</span>
+                    <small>Lighter</small>
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={graphicsQuality === "quality"}
+                    className={graphicsQuality === "quality" ? "is-active" : ""}
+                    onClick={() => setGraphicsQuality("quality")}
+                  >
+                    <span>Quality</span>
+                    <small>Full effects</small>
+                  </button>
+                </div>
+                <p className="performance-summary">
+                  {graphicsQuality === "performance"
+                    ? "Uses lighter shadows and effects for smoother rendering."
+                    : "Uses full glows, blending, and animated visual effects."}
+                </p>
+              </div>
+            </section>
+          </div>
+        ) : openFlashcardPile ? (
           <div className="revise-pile-pane">
             <div className="pane-toolbar">
               <button type="button" onClick={closeNode} aria-label="Close flashcard piles">
@@ -746,40 +1053,45 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
 
             <div className="flashcard-pile-controls">
               <div className="flashcard-pile-tabs" aria-label="Choose flashcard pile">
-                <button
-                  type="button"
-                  className={openFlashcardPile === "fresh" ? "is-active is-primary" : "is-primary"}
-                  onClick={() => openPile("fresh")}
-                  onContextMenu={(event) => changePilePriority(event, "fresh")}
-                  title="Right-click to change Fresh priority"
-                >
-                  Fresh
-                  <small>{getPriorityModeLabel(priorityModeByPile.fresh)} first</small>
-                  <span>{freshCardIds.length}</span>
-                </button>
-                <button
-                  type="button"
-                  className={openFlashcardPile === "revise" ? "is-active" : ""}
-                  onClick={() => openPile("revise")}
-                  onContextMenu={(event) => changePilePriority(event, "revise")}
-                  title="Right-click to change Revise priority"
-                >
-                  Revise
-                  <small>{getPriorityModeLabel(priorityModeByPile.revise)} first</small>
-                  <span>{sortedReviseCardIds.length}</span>
-                </button>
-                <button
-                  type="button"
-                  className={openFlashcardPile === "cold" ? "is-active" : ""}
-                  onClick={() => openPile("cold")}
-                  onContextMenu={(event) => changePilePriority(event, "cold")}
-                  title="Right-click to change Cold priority"
-                >
-                  Cold
-                  <small>{getPriorityModeLabel(priorityModeByPile.cold)} first</small>
-                  <span>{coldCardIds.length}</span>
-                </button>
+                {[
+                  {
+                    pile: "fresh" as const,
+                    label: "Fresh",
+                    count: freshCardIds.length,
+                  },
+                  {
+                    pile: "revise" as const,
+                    label: "Revise",
+                    count: sortedReviseCardIds.length,
+                  },
+                  {
+                    pile: "cold" as const,
+                    label: "Cold",
+                    count: coldCardIds.length,
+                  },
+                ].map((pileOption) => (
+                  <button
+                    key={pileOption.pile}
+                    type="button"
+                    className={openFlashcardPile === pileOption.pile ? "is-active" : ""}
+                    onClick={() => openPile(pileOption.pile)}
+                  >
+                    {pileOption.label}
+                    <span>{pileOption.count}</span>
+                  </button>
+                ))}
               </div>
+              <button
+                type="button"
+                className="flashcard-priority-button"
+                onClick={changePilePriority}
+                title="Change pile priority"
+              >
+                Priority
+                <span>
+                  {getPriorityModeLabel(priorityModeByPile[openFlashcardPile ?? "fresh"])}
+                </span>
+              </button>
             </div>
 
             <FlashcardStack
@@ -790,7 +1102,6 @@ export function HistoryWorkspace({ initialNodeId = null }: HistoryWorkspaceProps
               removesKnownCards={openFlashcardPile === "revise"}
               statusById={flashcardStatusById}
               title={activePileTitle}
-              layout="list"
             />
 
             <div className="flashcard-list-controls">

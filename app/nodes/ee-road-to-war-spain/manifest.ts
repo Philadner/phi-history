@@ -14,8 +14,8 @@ export const node = defineHistoryNode({
   theme: "elizabethan-england",
   summary: "The main steps that pushed England and Spain towards war.",
   links: {
-    chronological: ["ee-raid-of-cadiz"],
-    teaching: ["ee-drake-spain", "ee-netherlands", "ee-mary-execution"],
-    topic: ["ee-drake-spain", "ee-netherlands", "ee-mary-execution"],
+    chronological: ["ee-dudley-netherlands"],
+    teaching: ["ee-drake-spain", "ee-netherlands", "ee-dudley-netherlands", "ee-raid-of-cadiz", "ee-mary-execution"],
+    topic: ["ee-drake-spain", "ee-netherlands", "ee-dudley-netherlands", "ee-raid-of-cadiz"],
   },
 });

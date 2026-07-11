@@ -15,7 +15,7 @@ export const node = defineHistoryNode({
   summary: "Why Drake mattered to Elizabethan England.",
   links: {
     chronological: ["ee-raleigh-roanoke"],
-    teaching: ["ee-drake-circumnavigation", "ee-drake-spain", "ee-raleigh-roanoke"],
-    topic: ["ee-drake-circumnavigation", "ee-drake-spain", "ee-raleigh-roanoke"],
+    teaching: ["ee-drake-circumnavigation", "ee-drake-spain", "ee-raleigh-roanoke", "ee-spanish-armada"],
+    topic: ["ee-drake-circumnavigation", "ee-drake-spain", "ee-raleigh-roanoke", "ee-spanish-armada"],
   },
 });
